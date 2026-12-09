@@ -1,0 +1,4 @@
+# Install torch first, separately, for your platform (CUDA, MPS or CPU): see https://pytorch.org (tested with torch 2.11.0).
+transformers==5.27.0
+datasets==5.2.0
+pandas==3.1.2

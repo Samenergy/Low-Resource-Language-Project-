@@ -1,3 +1,6 @@
+The current experiment is in [experiment/](experiment/README.md).
+Everything else in this repository is the December pilot, kept as it was.
+
 # Predicting AI Failure in Low-Resource Languages
 
 Research codebase for evaluating whether **model confidence predicts failure**
