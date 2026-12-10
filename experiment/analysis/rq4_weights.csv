@@ -1,0 +1,17 @@
+proxy,language,model,accuracy,weight
+weighted_languages,eng,all,0.7533635805994457,0.01312649824833292
+weighted_languages,est,all,0.5568804422164406,0.20003005338252955
+weighted_languages,azj,all,0.5142186827985419,0.3613637928509446
+weighted_languages,swa,all,0.5024367733429221,0.42547965551819283
+weighted_pairs,azj,Qwen/Qwen2.5-3B-Instruct,0.5355301732343423,0.06410425260334904
+weighted_pairs,azj,google/gemma-2-2b-it,0.5129915180743279,0.08761592823214608
+weighted_pairs,azj,meta-llama/Llama-3.2-3B-Instruct,0.49413435708695563,0.11379272252816819
+weighted_pairs,eng,Qwen/Qwen2.5-3B-Instruct,0.7796848361782684,0.0021723475002664054
+weighted_pairs,eng,google/gemma-2-2b-it,0.7194475114749244,0.0050071906826742105
+weighted_pairs,eng,meta-llama/Llama-3.2-3B-Instruct,0.7609583941451445,0.002816266270560541
+weighted_pairs,est,Qwen/Qwen2.5-3B-Instruct,0.517309050912706,0.08252564522673768
+weighted_pairs,est,google/gemma-2-2b-it,0.5976453666687819,0.027096681892864082
+weighted_pairs,est,meta-llama/Llama-3.2-3B-Instruct,0.5556869090678342,0.048476493616180005
+weighted_pairs,swa,Qwen/Qwen2.5-3B-Instruct,0.3916587346912875,0.4710632363526304
+weighted_pairs,swa,google/gemma-2-2b-it,0.5693745373014362,0.04009806963488825
+weighted_pairs,swa,meta-llama/Llama-3.2-3B-Instruct,0.5462770480360429,0.05523116545953524
