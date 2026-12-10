@@ -5,18 +5,17 @@ import math
 import time
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score
+
+from metrics import (accuracy_weight, direction, ece, error_auroc, gaps, percentile, review_budget,
+                     share_green, share_smaller, transfer_value, weighted_mean)
+from plots import plot_fig1, plot_fig2, plot_fig3
 
 SOURCES = ["eng", "est", "azj", "swa"]
 TARGET = "kin"
 LANGUAGES = SOURCES + [TARGET]
 CELL = ["model", "task", "language"]
-COLORS = {"green": "green", "red": "red", "unknown": "gray"}
 
 
 # Command-line arguments.
@@ -51,38 +50,6 @@ def conf_columns(df):
 # Method name without the conf_ prefix, for column names.
 def short(method):
     return method.removeprefix("conf_")
-
-
-# Error AUROC: how well 1 - confidence ranks wrong answers above right ones (NaN if all right or all wrong).
-def error_auroc(correct, conf):
-    wrong = 1 - np.asarray(correct)
-    if len(wrong) == 0 or wrong.min() == wrong.max():
-        return np.nan
-    return roc_auc_score(wrong, 1 - np.asarray(conf))
-
-
-# Expected calibration error with 10 equal-width confidence bins from 0 to 1.
-def ece(correct, conf):
-    correct, conf = np.asarray(correct), np.asarray(conf)
-    if len(conf) == 0:
-        return np.nan
-    bins = np.minimum((conf * 10).astype(int), 9)
-    total = 0.0
-    for b in range(10):
-        in_bin = bins == b
-        if in_bin.any():
-            total += in_bin.mean() * abs(correct[in_bin].mean() - conf[in_bin].mean())
-    return total
-
-
-# Flag the 20% least confident items: share of flagged that are wrong, share of wrong that are flagged.
-def review_budget(correct, conf):
-    wrong = 1 - np.asarray(correct)
-    k = math.ceil(len(wrong) / 5)
-    flagged = np.argsort(np.asarray(conf), kind="stable")[:k]
-    precision = wrong[flagged].mean() if k > 0 else np.nan
-    recall = wrong[flagged].sum() / wrong.sum() if wrong.sum() > 0 else np.nan
-    return precision, recall
 
 
 # Error AUROC of each method in one cell, using only the rows that have a score for that method.
@@ -121,30 +88,6 @@ def language_table(cells):
     return out.sort_values(["order", "method"]).drop(columns="order").reset_index(drop=True)
 
 
-# Gap per pair of main methods: AUROC(a) - AUROC(b), always in the same order.
-def gaps(aurocs, pairs):
-    return np.array([aurocs[a] - aurocs[b] for a, b in pairs], dtype=float)
-
-
-# Transfer value: mean absolute difference between proxy gaps and kin gaps (smaller is better).
-def transfer_value(proxy_gaps, kin_gaps):
-    return np.mean(np.abs(proxy_gaps - kin_gaps))
-
-
-# Direction: green if every gap has the same sign as in kin, red if one differs, unknown if a gap is NaN.
-def direction(proxy_gaps, kin_gaps):
-    if np.isnan(proxy_gaps).any() or np.isnan(kin_gaps).any():
-        return "unknown"
-    return "green" if (np.sign(proxy_gaps) == np.sign(kin_gaps)).all() else "red"
-
-
-# Percentile that ignores NaN values (NaN when every value is NaN).
-def percentile(values, q):
-    v = np.asarray(values, dtype=float)
-    v = v[~np.isnan(v)]
-    return np.percentile(v, q) if len(v) else np.nan
-
-
 # Bootstrap: resample items within each task (same keys for every language and model), recompute transfer and direction.
 def bootstrap(df, methods, pairs, kin_gaps, n_boot):
     rng = np.random.default_rng(42)
@@ -168,19 +111,6 @@ def bootstrap(df, methods, pairs, kin_gaps, n_boot):
         if (i + 1) % 100 == 0:
             print(f"bootstrap {i + 1}/{n_boot}")
     return values, floor, directions
-
-
-# Share of resamples with direction green, among those where it is known.
-def share_green(boot_directions):
-    known = [d for d in boot_directions if d != "unknown"]
-    return np.mean([d == "green" for d in known]) if known else np.nan
-
-
-# Share of resamples where a's transfer value is smaller than b's, among those where both are not NaN.
-def share_smaller(a, b):
-    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
-    keep = ~np.isnan(a) & ~np.isnan(b)
-    return np.mean(a[keep] < b[keep]) if keep.any() else np.nan
 
 
 # Share of resamples where each source has the strictly smallest transfer value (ties count for no source).
@@ -219,16 +149,11 @@ def transfer_table(auroc, pairs, boot_values, floor, boot_directions):
     return pd.DataFrame(rows)
 
 
-# One row per cell with its accuracy and the AUROC of each main method.
-def cell_wide(cells, methods):
-    wide = cells.pivot(index=CELL, columns="method", values="auroc")[methods]
-    wide["accuracy"] = cells.groupby(CELL)["accuracy"].first()
-    return wide.reset_index()
-
-
 # RQ3 table: accuracy and AUROC per language (over models and tasks) and per source-model pair (over tasks).
 def rq3_table(cells, methods, pairs):
-    wide = cell_wide(cells, methods)
+    wide = cells.pivot(index=CELL, columns="method", values="auroc")[methods]
+    wide["accuracy"] = cells.groupby(CELL)["accuracy"].first()
+    wide = wide.reset_index()
     langs = wide.groupby("language")[["accuracy"] + methods].mean().reindex(LANGUAGES).reset_index()
     langs.insert(0, "panel", "language")
     langs.insert(2, "model", "all")
@@ -258,18 +183,6 @@ def main_table(by_lang, transfer, methods, names):
     out["transfer"] = src["transfer"].values
     out["direction"] = src["direction"].fillna("").values
     return out.round(2)
-
-
-# Weighted mean that skips NaN values and renormalises the remaining weights.
-def weighted_mean(values, weights):
-    v, w = np.asarray(values, dtype=float), np.asarray(weights, dtype=float)
-    keep = ~np.isnan(v)
-    return np.sum(v[keep] * w[keep]) / np.sum(w[keep]) if keep.any() else np.nan
-
-
-# Weight of a unit: halves for every 5 accuracy points between the unit and kin.
-def accuracy_weight(acc, acc_kin):
-    return 0.5 ** (abs(acc - acc_kin) * 100 / 5)
 
 
 # RQ4: three source proxies (uniform, weighted languages, weighted pairs) against kin, plus the weights used.
@@ -315,94 +228,6 @@ def checks_table(df):
     return pd.DataFrame(rows, columns=["check", "model", "group", "value"])
 
 
-# Figure 1: grouped bars of macro-average error AUROC per language, tick colours show direction against kin.
-def plot_fig1(auroc, methods, names, directions, path):
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    x = np.arange(len(LANGUAGES))
-    width = 0.8 / len(methods)
-    for i, m in enumerate(methods):
-        ax.bar(x + (i - (len(methods) - 1) / 2) * width, auroc.loc[LANGUAGES, m], width, label=names[m])
-    ax.axhline(0.5, linestyle="--", color="black", linewidth=1)
-    ax.set_xticks(x, LANGUAGES)
-    for label, lang in zip(ax.get_xticklabels(), LANGUAGES):
-        if lang == TARGET:
-            label.set_fontweight("bold")
-            label.set_color("black")
-        else:
-            label.set_color(COLORS[directions[lang]])
-    ax.set_ylim(0, 1)
-    ax.set_ylabel("Macro-average error AUROC")
-    ax.set_title("Error AUROC per language (source label green/red: gap signs match kin or not)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=len(methods))
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    fig.savefig(path.with_suffix(".pdf"))
-    plt.close(fig)
-
-
-# Figure 2: AUROC against accuracy, per language (left) and per source-model pair plus kin average (right).
-def plot_fig2(rq3, methods, names, path):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(15, 6.5), gridspec_kw={"width_ratios": [1, 1.6]})
-    langs = rq3[rq3["panel"] == "language"].sort_values("accuracy")
-    for m in methods:
-        left.plot(langs["accuracy"], langs[m], marker="o", label=names[m])
-    # labels sit at different heights so languages with the same accuracy do not overlap
-    for i, (_, r) in enumerate(langs.iterrows()):
-        left.axvline(r["accuracy"], color="lightgray", linewidth=0.8, zorder=0)
-        left.annotate(r["language"], (r["accuracy"], 0.03 + 0.05 * i), ha="center", fontsize=9,
-                      fontweight="bold" if r["language"] == TARGET else "normal",
-                      color="black" if r["language"] == TARGET else COLORS[r["direction"]])
-    left.axhline(0.5, linestyle="--", color="black", linewidth=1)
-    left.set_ylim(0, 1)
-    left.set_xlabel("Accuracy of the language (macro-average)")
-    left.set_ylabel("Macro-average error AUROC")
-    left.set_title("Per language")
-    left.legend(loc="upper left")
-
-    pairs_df = rq3[rq3["panel"] == "pair"]
-    kin = rq3[(rq3["panel"] == "language") & (rq3["language"] == TARGET)].assign(model="kin avg")
-    cats = pd.concat([pairs_df, kin]).sort_values("accuracy").reset_index(drop=True)
-    x = np.arange(len(cats))
-    for m in methods:
-        right.plot(x, cats[m], marker="o", label=names[m])
-    labels = [f"kin avg, {a:.0%}" if mod == "kin avg" else f"{lang}, {mod.split('/')[-1]}, {a:.0%}"
-              for lang, mod, a in zip(cats["language"], cats["model"], cats["accuracy"])]
-    right.set_xticks(x, labels, fontsize=8, rotation=40, ha="right")
-    for label, mod, d in zip(right.get_xticklabels(), cats["model"], cats["direction"]):
-        if mod == "kin avg":
-            label.set_fontweight("bold")
-            label.set_color("black")
-        else:
-            label.set_color(COLORS[d])
-    right.axhline(0.5, linestyle="--", color="black", linewidth=1)
-    right.set_ylim(0, 1)
-    right.set_ylabel("Error AUROC (mean over tasks)")
-    right.set_title("Per source-model pair, ordered by accuracy")
-    fig.suptitle("Label colour: green = all three gap signs match kin, red = at least one differs")
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    fig.savefig(path.with_suffix(".pdf"))
-    plt.close(fig)
-
-
-# Figure 3: AUROC of each main method for the three proxies and kin.
-def plot_fig3(rq4, methods, names, path):
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    x = np.arange(len(rq4))
-    for m in methods:
-        ax.plot(x, rq4[m], marker="o", label=names[m])
-    ax.set_xticks(x, rq4["proxy"])
-    ax.axhline(0.5, linestyle="--", color="black", linewidth=1)
-    ax.set_ylim(0, 1)
-    ax.set_ylabel("Error AUROC")
-    ax.set_title("Source proxies against kin")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=len(methods))
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    fig.savefig(path.with_suffix(".pdf"))
-    plt.close(fig)
-
-
 # One row per language: cells, cells near chance, mean and minimum share of items with a verbal score.
 def diagnostics_table(cells):
     verbal = cells[cells["method"] == "conf_verbal"]
@@ -441,12 +266,12 @@ def main():
     transfer = transfer_table(auroc, pairs, boot_values, floor, boot_directions)
     save(transfer, "transfer.csv")
     directions = dict(zip(transfer["language"], transfer["direction"]))
-    plot_fig1(auroc, methods, names, directions, args.outdir / "fig1_rq1_rq2.png")
+    plot_fig1(auroc, methods, names, directions, LANGUAGES, TARGET, args.outdir / "fig1_rq1_rq2.png")
     written += ["fig1_rq1_rq2.png", "fig1_rq1_rq2.pdf"]
 
     rq3 = rq3_table(cells, methods, pairs)
     save(rq3, "rq3.csv")
-    plot_fig2(rq3, methods, names, args.outdir / "fig2_rq3.png")
+    plot_fig2(rq3, methods, names, TARGET, args.outdir / "fig2_rq3.png")
     written += ["fig2_rq3.png", "fig2_rq3.pdf"]
 
     rq4, weights = rq4_tables(auroc, lang_acc, rq3, methods, pairs)
