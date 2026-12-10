@@ -265,13 +265,12 @@ def main():
     boot_values, floor, boot_directions = bootstrap(df, methods, pairs, kin_gaps, args.n_boot)
     transfer = transfer_table(auroc, pairs, boot_values, floor, boot_directions)
     save(transfer, "transfer.csv")
-    directions = dict(zip(transfer["language"], transfer["direction"]))
-    plot_fig1(auroc, methods, names, directions, LANGUAGES, TARGET, args.outdir / "fig1_rq1_rq2.png")
+    plot_fig1(auroc, methods, names, transfer, LANGUAGES, TARGET, args.outdir / "fig1_rq1_rq2.png")
     written += ["fig1_rq1_rq2.png", "fig1_rq1_rq2.pdf"]
 
     rq3 = rq3_table(cells, methods, pairs)
     save(rq3, "rq3.csv")
-    plot_fig2(rq3, methods, names, TARGET, args.outdir / "fig2_rq3.png")
+    plot_fig2(rq3, methods, names, transfer, TARGET, args.outdir / "fig2_rq3.png")
     written += ["fig2_rq3.png", "fig2_rq3.pdf"]
 
     rq4, weights = rq4_tables(auroc, lang_acc, rq3, methods, pairs)
