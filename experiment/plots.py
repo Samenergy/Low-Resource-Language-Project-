@@ -9,6 +9,9 @@ WIDTH = 5.5  # text width of the report in inches, so fonts are printed at their
 COLORS = ["#0072B2", "#E69F00", "#555555"]  # one colour and one marker per method, colour-blind safe
 MARKERS = ["o", "s", "^"]
 BAND = "0.88"  # grey of the noise-floor band
+FIG1_METHODS = ["Answer-letter probability", "P(True)", "Verbalized confidence"]  # in the order of methods
+FIG1_LANGUAGES = {"eng": "English", "est": "Estonian", "azj": "North Azerbaijani", "swa": "Swahili",
+                  "kin": "Kinyarwanda (target)"}
 
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 7,
                      "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False})
@@ -34,19 +37,28 @@ def save_figure(fig, path):
     plt.close(fig)
 
 
-# Figure 1 (RQ1, RQ2): AUROC per language (left); transfer distance per source with interval and noise floor (right).
+# Bold panel letter at the top left of a panel, left of its title.
+def panel_label(ax, letter):
+    ax.text(-0.3, 1.02, letter, transform=ax.transAxes, fontsize=11, fontweight="bold", va="bottom")
+
+
+# Figure 1 (RQ1, RQ2): AUROC per language (A); gap mismatch per source with interval and noise floor (B).
 def plot_fig1(auroc, methods, names, transfer, languages, target, path):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 2.6))
+    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 3.0))
     x = np.arange(len(languages))
     # the three methods sit side by side within a language so equal values do not hide each other
-    for i, (m, color, marker) in enumerate(zip(methods, COLORS, MARKERS)):
-        left.plot(x + (i - 1) * 0.18, auroc.loc[languages, m], marker, color=color, markersize=5, label=names[m])
+    for i, (m, color, marker, label) in enumerate(zip(methods, COLORS, MARKERS, FIG1_METHODS)):
+        left.plot(x + (i - 1) * 0.18, auroc.loc[languages, m], marker, color=color, markersize=5, label=label)
     auroc_axis(left)
-    left.set_xticks(x, languages)
+    left.set_ylabel("Error detection AUROC\n(higher is better)")
+    left.set_ylim(0.4, 1.0)  # room for the legend above the points
+    left.set_xticks(x, [FIG1_LANGUAGES[lang] for lang in languages], fontsize=7, rotation=35, ha="right",
+                    rotation_mode="anchor")
     left.set_xlim(-0.5, len(languages) - 0.5)
     left.get_xticklabels()[languages.index(target)].set_fontweight("bold")
-    left.set_title("Method gaps are large in the\nsources, near zero in kin", loc="left")
+    left.set_title("Method gaps are large in the\nproxies, near zero in\nKinyarwanda", loc="left")
     left.legend(loc="upper right")
+    panel_label(left, "A")
 
     src = transfer[transfer["language"] != "kin_noise_floor"].sort_values("transfer").reset_index(drop=True)
     y = np.arange(len(src))
@@ -55,16 +67,17 @@ def plot_fig1(auroc, methods, names, transfer, languages, target, path):
     xerr = [(src["transfer"] - src["ci_low"]).clip(lower=0), (src["ci_high"] - src["transfer"]).clip(lower=0)]
     right.errorbar(src["transfer"], y, xerr=xerr,
                    fmt="o", color="black", markersize=4.5, linewidth=1, capsize=2)
-    # next to each source: whether its three gap signs match kin, and in what share of resamples they do
+    # next to each source: in what share of resamples its three gap signs match kin, so the methods rank the same
     for i, r in src.iterrows():
-        word = "match" if r["direction"] == "green" else "differ"
-        right.text(r["ci_high"] + 0.006, i, f"signs {word}\n({r['p_green']:.0%} of resamples)", va="center", fontsize=6.5)
-    right.text(noise_floor(transfer) / 2, len(src) - 0.4, "noise\nfloor", ha="center", va="center", fontsize=6.5, color="0.3")
-    right.set_yticks(y, src["language"])
+        right.text(r["ci_high"] + 0.006, i, f"same ranking in {r['p_green']:.0%}\nof resamples", va="center", fontsize=6.5)
+    right.text(noise_floor(transfer) / 2, len(src) - 1.5, "noise floor", ha="center", va="center", rotation=90,
+               fontsize=6, color="0.3")
+    right.set_yticks(y, [FIG1_LANGUAGES[lang] for lang in src["language"]], fontsize=7)
     right.set_ylim(-0.6, len(src) - 0.1)
     right.set_xlim(0, src["ci_high"].max() + 0.085)
-    right.set_xlabel("Transfer distance to kin (smaller is better)")
-    right.set_title("Transfer distance per source,\n95% bootstrap interval", loc="left")
+    right.set_xlabel("Gap mismatch with Kinyarwanda\n(smaller is better)")
+    right.set_title("Gap mismatch per proxy,\n95% bootstrap interval\n", loc="left")
+    panel_label(right, "B")
     save_figure(fig, path)
 
 
