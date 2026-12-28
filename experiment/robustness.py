@@ -276,7 +276,7 @@ def subsets(cells, order, near_chance, n_floor, rng):
         singles = {s: d[s] for s in SOURCES}
         floor = noise_floor(cells, order, keep, n_floor,
                             np.random.default_rng(43) if name == "drop_low_mass_cells" else rng)
-        rows.append({"subset": name, "cells": len(stats), "kin_accuracy": stats.loc[stats["language"] == TARGET, "accuracy"].mean()}
+        rows.append({"subset": name, "cells": len(stats), f"{TARGET}_accuracy": stats.loc[stats["language"] == TARGET, "accuracy"].mean()}
                     | d | {"noise_floor": floor,
                            "english_worst_single": max(singles, key=singles.get) == "eng",
                            "best_single": min(singles, key=singles.get),
