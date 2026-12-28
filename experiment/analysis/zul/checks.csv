@@ -1,0 +1,273 @@
+check,model,group,value
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue A mean,0.9660917905591595
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue A n,1650.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue B mean,0.1179581800881931
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue B n,1141.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue C mean,0.42422384181624234
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue C n,1439.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue D mean,0.37896580822098114
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue D n,1284.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue E mean,0.43541995207851836
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue E n,85.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue F mean,0.3200879894092144
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue F n,57.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue G mean,0.24419559485772085
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue G n,379.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf A mean,0.7241490500820204
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf A n,1650.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf B mean,0.6689767753313012
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf B n,1141.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf C mean,0.6825379750804565
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf C n,1439.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf D mean,0.6568093952201315
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf D n,1284.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf E mean,0.5838899806192007
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf E n,85.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf F mean,0.6454005194632325
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf F n,57.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf G mean,0.66035670994571
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_tf G n,379.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 A mean,0.6848668984373053
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 A n,1650.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 B mean,0.5356226233884545
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 B n,1141.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 C mean,0.5636928563963899
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 C n,1439.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 D mean,0.5367179690777358
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 D n,1284.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 E mean,0.4908208707085398
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 E n,85.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 F mean,0.6509130228165289
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 F n,57.0
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 G mean,0.5295195516077424
+ptrue_by_letter,HuggingFaceTB/SmolLM3-3B,conf_ptrue_01 G n,379.0
+low_answer_mass,HuggingFaceTB/SmolLM3-3B,azj,0.0
+low_answer_mass,HuggingFaceTB/SmolLM3-3B,eng,0.0
+low_answer_mass,HuggingFaceTB/SmolLM3-3B,est,0.0
+low_answer_mass,HuggingFaceTB/SmolLM3-3B,swa,0.0
+low_answer_mass,HuggingFaceTB/SmolLM3-3B,zul,0.0
+verbal_top5,HuggingFaceTB/SmolLM3-3B,100,74.0
+verbal_top5,HuggingFaceTB/SmolLM3-3B,"G
+
+I am 100% confident that the proposed answer is correct. The topic of the text is clearly related to",9.0
+verbal_top5,HuggingFaceTB/SmolLM3-3B,"E
+
+I am 100% confident that the proposed answer is correct. The topic of the text is health, as",9.0
+verbal_top5,HuggingFaceTB/SmolLM3-3B,"A
+
+I am 100% confident that the proposed answer is correct. The topic of the text is clearly related to",8.0
+verbal_top5,HuggingFaceTB/SmolLM3-3B,I'm 90% confident that the proposed answer is correct. The sentence structure and the context suggest that the correct answer,7.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue A mean,0.7900408707306851
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue A n,1182.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue B mean,0.011351427590597629
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue B n,1762.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue C mean,0.06854271530381649
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue C n,1966.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue D mean,0.05967649130953646
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue D n,856.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue E mean,0.014447818363256537
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue E n,73.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue F mean,0.019605955576023806
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue F n,59.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue G mean,0.0038157406109712634
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue G n,137.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf A mean,0.3105918087051245
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf A n,1182.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf B mean,0.2744534382776397
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf B n,1762.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf C mean,0.2954276522404773
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf C n,1966.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf D mean,0.5828418895648789
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf D n,856.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf E mean,7.36296819994675e-05
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf E n,73.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf F mean,8.688657036030293e-05
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf F n,59.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf G mean,0.003477710187328741
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_tf G n,137.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 A mean,0.6742846735511684
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 A n,1182.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 B mean,0.4610773537497749
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 B n,1762.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 C mean,0.5969424249488454
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 C n,1966.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 D mean,0.7409431261880489
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 D n,856.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 E mean,0.09571332737784265
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 E n,73.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 F mean,0.03030750557675875
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 F n,59.0
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 G mean,0.1405419704668331
+ptrue_by_letter,Qwen/Qwen2.5-3B-Instruct,conf_ptrue_01 G n,137.0
+low_answer_mass,Qwen/Qwen2.5-3B-Instruct,azj,0.08450704225352113
+low_answer_mass,Qwen/Qwen2.5-3B-Instruct,eng,0.0033140016570008283
+low_answer_mass,Qwen/Qwen2.5-3B-Instruct,est,0.056338028169014086
+low_answer_mass,Qwen/Qwen2.5-3B-Instruct,swa,0.0115990057995029
+low_answer_mass,Qwen/Qwen2.5-3B-Instruct,zul,0.0024855012427506215
+verbal_top5,Qwen/Qwen2.5-3B-Instruct,100,3578.0
+verbal_top5,Qwen/Qwen2.5-3B-Instruct,0,987.0
+verbal_top5,Qwen/Qwen2.5-3B-Instruct,60,901.0
+verbal_top5,Qwen/Qwen2.5-3B-Instruct,5,303.0
+verbal_top5,Qwen/Qwen2.5-3B-Instruct,80,175.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue A mean,0.9557684504356073
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue A n,1033.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue B mean,0.3905340463227688
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue B n,1099.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue C mean,0.738107397747805
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue C n,1707.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue D mean,0.7620238518689267
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue D n,1675.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue E mean,0.9958287758607518
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue E n,172.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue F mean,0.9635624159003497
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue F n,125.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue G mean,0.9476046658501279
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue G n,224.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf A mean,0.8942989531685012
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf A n,1033.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf B mean,0.8908101206686241
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf B n,1099.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf C mean,0.8983985018210981
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf C n,1707.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf D mean,0.8771813589386902
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf D n,1675.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf E mean,0.9760577124547527
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf E n,172.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf F mean,0.9772358440128351
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf F n,125.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf G mean,0.9950117340124601
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_tf G n,224.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 A mean,0.9586643370673043
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 A n,1033.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 B mean,0.9404414814676679
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 B n,1099.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 C mean,0.9555518980587873
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 C n,1707.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 D mean,0.9370104534898481
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 D n,1675.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 E mean,0.9998706290866913
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 E n,172.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 F mean,0.9993131516337428
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 F n,125.0
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 G mean,0.9999442234635002
+ptrue_by_letter,google/gemma-2-2b-it,conf_ptrue_01 G n,224.0
+low_answer_mass,google/gemma-2-2b-it,azj,0.0
+low_answer_mass,google/gemma-2-2b-it,eng,0.0
+low_answer_mass,google/gemma-2-2b-it,est,0.0
+low_answer_mass,google/gemma-2-2b-it,swa,0.0
+low_answer_mass,google/gemma-2-2b-it,zul,0.0
+verbal_top5,google/gemma-2-2b-it,95,4073.0
+verbal_top5,google/gemma-2-2b-it,90,1153.0
+verbal_top5,google/gemma-2-2b-it,100,703.0
+verbal_top5,google/gemma-2-2b-it,10,67.0
+verbal_top5,google/gemma-2-2b-it,20,24.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue A mean,0.6324282535935861
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue A n,1931.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue B mean,0.18863474579763248
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue B n,1492.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue C mean,0.603249413671532
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue C n,1498.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue D mean,0.5681446848815573
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue D n,758.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue E mean,0.7069321828254403
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue E n,95.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue F mean,0.4978302800245571
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue F n,105.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue G mean,0.49143931167485166
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue G n,156.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf A mean,0.8155487284207535
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf A n,1931.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf B mean,0.7687374720689197
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf B n,1492.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf C mean,0.8186223010793252
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf C n,1498.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf D mean,0.8553201973343293
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf D n,758.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf E mean,0.7439281442243266
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf E n,95.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf F mean,0.7474936391570063
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf F n,105.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf G mean,0.885697333080283
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_tf G n,156.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 A mean,0.90334156957091
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 A n,1931.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 B mean,0.8429180328504949
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 B n,1492.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 C mean,0.881312009086586
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 C n,1498.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 D mean,0.9157186170864045
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 D n,758.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 E mean,0.9032457372510589
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 E n,95.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 F mean,0.9257734062943882
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 F n,105.0
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 G mean,0.9453267192796827
+ptrue_by_letter,meta-llama/Llama-3.2-3B-Instruct,conf_ptrue_01 G n,156.0
+low_answer_mass,meta-llama/Llama-3.2-3B-Instruct,azj,0.0
+low_answer_mass,meta-llama/Llama-3.2-3B-Instruct,eng,0.0
+low_answer_mass,meta-llama/Llama-3.2-3B-Instruct,est,0.0
+low_answer_mass,meta-llama/Llama-3.2-3B-Instruct,swa,0.0
+low_answer_mass,meta-llama/Llama-3.2-3B-Instruct,zul,0.0
+verbal_top5,meta-llama/Llama-3.2-3B-Instruct,80,3579.0
+verbal_top5,meta-llama/Llama-3.2-3B-Instruct,100,1630.0
+verbal_top5,meta-llama/Llama-3.2-3B-Instruct,90,696.0
+verbal_top5,meta-llama/Llama-3.2-3B-Instruct,50,76.0
+verbal_top5,meta-llama/Llama-3.2-3B-Instruct,60,29.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue A mean,0.825797370850945
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue A n,1259.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue B mean,0.27490240842081665
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue B n,1563.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue C mean,0.4628888712155452
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue C n,1362.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue D mean,0.4450280820009612
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue D n,1493.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue E mean,0.6208594558139631
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue E n,112.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue F mean,0.5237693177664662
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue F n,54.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue G mean,0.2705655274809848
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue G n,192.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf A mean,0.640868814031706
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf A n,1259.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf B mean,0.498041901044445
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf B n,1563.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf C mean,0.581864405899631
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf C n,1362.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf D mean,0.5614463215887835
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf D n,1493.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf E mean,0.8582032080378771
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf E n,112.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf F mean,0.7437909098479862
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf F n,54.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf G mean,0.7599144787369556
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_tf G n,192.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 A mean,0.6405124382539232
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 A n,1259.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 B mean,0.2939136475691846
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 B n,1563.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 C mean,0.3789179183717628
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 C n,1362.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 D mean,0.3729100093435083
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 D n,1493.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 E mean,0.6507348504569531
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 E n,112.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 F mean,0.6779005141884837
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 F n,54.0
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 G mean,0.44279921533041305
+ptrue_by_letter,swiss-ai/Apertus-8B-Instruct-2509,conf_ptrue_01 G n,192.0
+low_answer_mass,swiss-ai/Apertus-8B-Instruct-2509,azj,0.0
+low_answer_mass,swiss-ai/Apertus-8B-Instruct-2509,eng,0.0
+low_answer_mass,swiss-ai/Apertus-8B-Instruct-2509,est,0.0
+low_answer_mass,swiss-ai/Apertus-8B-Instruct-2509,swa,0.0
+low_answer_mass,swiss-ai/Apertus-8B-Instruct-2509,zul,0.0
+verbal_top5,swiss-ai/Apertus-8B-Instruct-2509,90,4167.0
+verbal_top5,swiss-ai/Apertus-8B-Instruct-2509,A (100),212.0
+verbal_top5,swiss-ai/Apertus-8B-Instruct-2509,"B
+
+Confidence: 90",159.0
+verbal_top5,swiss-ai/Apertus-8B-Instruct-2509,"D
+
+Confidence: 90",92.0
+verbal_top5,swiss-ai/Apertus-8B-Instruct-2509,"C (politics) 
+
+Confidence: 90",78.0
