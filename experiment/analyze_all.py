@@ -84,6 +84,7 @@ def summarise_target(out, target, sources, related):
         main = d[rel] < d[others].min()
         in_lomo = all(r[rel] < min(r[s] for s in others) for _, r in lomo_drop.iterrows())
         row |= {"rq2_related": rel, "rq2_related_d": d[rel], "rq2_best_other_d": d[others].min(),
+                "rq2_best_other": d[others].idxmin(),
                 "rq2_related_best_main": main, "rq2_related_best_all_lomo": in_lomo,
                 "rq2_related_best_holds": main and in_lomo}
 
@@ -129,9 +130,14 @@ def write_markdown(summary, path):
             lines.append(f"- RQ1 English worst: **{f(r['rq1_eng_worst_holds'])}** (d = {f(r['rq1_eng_d'])}; "
                          f"worst in {f(r['rq1_share_eng_worst_boot'])} of model-and-item resamples)")
         if pd.notna(r.get("rq2_related", np.nan)):
+            gap = abs(r["rq2_related_d"] - r["rq2_best_other_d"])
             lines.append(f"- RQ2 related {r['rq2_related']} closest: **{f(r['rq2_related_best_holds'])}** "
-                         f"(d = {f(r['rq2_related_d'])} vs best other {f(r['rq2_best_other_d'])})")
-        lines.append(f"- RQ3 accuracy gap vs d: rho = {f(r['rq3_rho'])}, p = {f(r['rq3_p'])}; positive for "
+                         f"(d = {f(r['rq2_related_d'])} vs best other {r.get('rq2_best_other', '')} "
+                         f"{f(r['rq2_best_other_d'])}; main analysis {f(r['rq2_related_best_main'])}, with every "
+                         f"model left out {f(r['rq2_related_best_all_lomo'])}"
+                         + ("; the difference is below the noise floor)" if gap < r["noise_floor"] else ")"))
+        p_txt = "< 0.0001" if r["rq3_p"] == 0 else f"= {f(r['rq3_p'])}"  # 10000 permutations, none as extreme
+        lines.append(f"- RQ3 accuracy gap vs d: rho = {f(r['rq3_rho'])}, p {p_txt}; positive for "
                      f"{r['rq3_models_positive']} of {r['rq3_models']} models")
         lines.append(f"- RQ4 weighting beats uniform (held-out weights): **{f(r['rq4_weighting_beats_uniform_holds'])}** "
                      f"(half-data d {f(r['rq4_weighted_pairs_d_heldout_half'])} vs {f(r['rq4_uniform_d_half'])}; "
