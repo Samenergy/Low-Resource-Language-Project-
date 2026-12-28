@@ -13,5 +13,7 @@ cd "${SLURM_SUBMIT_DIR}"
 source experiment/rocket/env.sh
 TARGETS="${TARGETS:-kin lin yor zul}"
 RELATED="${RELATED:-kin=swa lin=swa yor=swa zul=swa}"   # TODO: the team's choice of related proxy per target
+# Proxies: the pilot sources, not the other targets (analyze_all.py's default would use every other language).
+SOURCES="${SOURCES:-eng est azj swa}"
 python experiment/status.py --not_available ${NOT_AVAILABLE:-} || echo "WARNING: some cells are missing or incomplete"
-python experiment/analyze_all.py --targets ${TARGETS} --related ${RELATED} ${ANALYZE_ARGS:-}
+python experiment/analyze_all.py --targets ${TARGETS} --sources ${SOURCES} --related ${RELATED} ${ANALYZE_ARGS:-}

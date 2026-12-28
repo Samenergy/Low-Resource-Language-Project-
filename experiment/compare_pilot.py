@@ -7,6 +7,8 @@ checked: same prediction? how far apart are the confidence scores? Qwen and Gemm
 """
 
 import argparse
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -25,6 +27,7 @@ def main():
     p.add_argument("--new", type=Path, required=True, help="Output folder of the new run (its cells/ are read).")
     default = HERE / "output" / "pilot_all_items.csv"  # saved by submit.sh before the full run
     p.add_argument("--pilot", type=Path, default=default if default.exists() else HERE / "output" / "all_items.csv")
+    p.add_argument("--no_analysis", action="store_true", help="Skip rerunning analyze.py on the pilot cells.")
     args = p.parse_args()
     new = pd.concat([read(f) for f in sorted((args.new / "cells").glob("*.csv"))])
     both = read(args.pilot).merge(new, on=KEY, suffixes=("_pilot", "_new"))
@@ -47,6 +50,43 @@ def main():
           .mean().round(3).to_string())
     print(f"\n{len(both)} items compared in {len(table)} cells. same_pred 1.0 and small maxdiff = the run reproduces "
           f"the pilot; Llama's prompt date differs from the pilot's, so it may differ more.")
+    if not args.no_analysis:
+        analysis_check(both, new, args.new)
+
+
+def analysis_check(both, new, new_dir):
+    """Rerun analyze.py on the new items of the pilot models and languages; compare with the committed pilot."""
+    pilot_cells = set(map(tuple, both[["model", "task", "language"]].drop_duplicates().to_numpy()))
+    keep = [tuple(r) in pilot_cells for r in new[["model", "task", "language"]].to_numpy()]
+    out = new_dir / "pilot_check"
+    out.mkdir(parents=True, exist_ok=True)
+    new[keep].to_csv(out / "all_items.csv", index=False)
+    print(f"\nRerunning analyze.py on the new run's pilot cells ({sum(keep)} items) into {out / 'analysis'} ...")
+    subprocess.run([sys.executable, str(HERE / "analyze.py"), "--input", str(out / "all_items.csv"),
+                    "--outdir", str(out / "analysis")], check=True, stdout=subprocess.DEVNULL)
+    old, nw = HERE / "analysis", out / "analysis"
+
+    cols = ["language", "transfer", "direction", "ci_low", "ci_high"]
+    t = pd.read_csv(old / "transfer.csv")[cols].merge(pd.read_csv(nw / "transfer.csv")[cols], on="language",
+                                                       suffixes=("_pilot", "_rocket"))
+    print("\nGap mismatch d per proxy (target kin), pilot vs Rocket:")
+    print(t.round(3).to_string(index=False))
+    for name, frame in [("pilot", t["transfer_pilot"]), ("rocket", t["transfer_rocket"])]:
+        ranked = t.assign(d=frame).sort_values("d")
+        order = [l for l in ranked["language"] if not l.endswith("_noise_floor")]
+        print(f"  {name}: closest to farthest {' < '.join(order)}")
+
+    c_old, c_new = pd.read_csv(old / "cells.csv"), pd.read_csv(nw / "cells.csv")
+    key = ["model", "task", "language", "method"]
+    c = c_old[key + ["accuracy", "auroc"]].merge(c_new[key + ["accuracy", "auroc"]], on=key, suffixes=("_p", "_r"))
+    c = c[c["method"].isin(["conf_logprob", "conf_ptrue_01", "conf_verbal"])]
+    c["d_auroc"] = (c["auroc_r"] - c["auroc_p"]).abs()
+    c["d_acc"] = (c["accuracy_r"] - c["accuracy_p"]).abs()
+    print("\nPer cell |Rocket - pilot| (mean and max over cells):")
+    print(c.groupby("method")[["d_acc", "d_auroc"]].agg(["mean", "max"]).round(3).to_string())
+    for f in ["rq4.csv"]:
+        print(f"\n{f} pilot:\n{pd.read_csv(old / f).round(3).to_string(index=False)}")
+        print(f"{f} Rocket:\n{pd.read_csv(nw / f).round(3).to_string(index=False)}")
 
 
 if __name__ == "__main__":
