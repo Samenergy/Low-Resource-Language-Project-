@@ -46,17 +46,17 @@ def load_split(task, lang):
 
 @functools.lru_cache(maxsize=None)
 def is_available(task, lang):
-    """True if the dataset of `task` has a config for `lang` (asks the Hub, or the cache when offline)."""
-    from datasets import get_dataset_config_names
+    """True if the test split of `task` in `lang` can be loaded (from the cache when offline).
+
+    Loading is the test because offline the dataset's config list only shows what the cache index
+    holds, which wrongly reports cached languages as missing. The reason for a failure is printed.
+    """
     try:
-        return TASKS[task]["configs"][lang] in get_dataset_config_names(TASKS[task]["dataset"])
-    except Exception as exc:  # offline without a cached config list: fall back to trying to load it
-        try:
-            load_split(task, lang)
-            return True
-        except Exception:
-            print(f"  could not list or load {task}/{lang}: {exc}")
-            return False
+        load_split(task, lang)
+        return True
+    except Exception as exc:
+        print(f"  {task}/{lang} could not be loaded: {type(exc).__name__}: {str(exc)[:300]}")
+        return False
 
 
 def row_key(task, row):

@@ -119,6 +119,8 @@ def rebuild_all_items(output_dir):
     """Concatenate every saved cell into all_items.csv (columns missing from older cells stay empty)."""
     # Sort by the plain file name: Path sorting ignores case on Windows, which would change the row order.
     paths = sorted((output_dir / "cells").glob("*.csv"), key=lambda path: path.name)
+    if not paths:
+        sys.exit(f"No saved cells in {output_dir / 'cells'}: nothing to rebuild (did the scoring tasks fail?).")
     cells = [read_items(path) for path in paths]
     # Write to a temporary file and rename, so a reader never sees a half-written file.
     tmp = output_dir / f"all_items.csv.tmp{os.getpid()}"
@@ -151,10 +153,10 @@ def main():
                 label = f"[{model_id} | {task} | {lang}]"
                 if not is_available(task, lang):
                     if args.skip_missing:
-                        print(label, "skipped, the dataset has no config for this language")
+                        print(label, "skipped, the split could not be loaded (--skip_missing)")
                         continue
-                    sys.exit(f"{label}: the dataset has no config for this language; "
-                             f"pass --skip_missing to skip such cells.")
+                    sys.exit(f"{label}: the split could not be loaded (reason printed above); "
+                             f"pass --skip_missing only if the dataset really lacks this language.")
                 path = cell_path(args.output_dir, model_id, task, lang)
                 if not args.overwrite and cell_is_done(path, keys):
                     print(label, "skipped, already saved")

@@ -25,6 +25,7 @@ echo "task ${SLURM_ARRAY_TASK_ID}: ${MODEL} ${LANG_CODE} on $(hostname)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 
 # --no_rebuild: parallel tasks must not write all_items.csv at the same time (rebuild.sbatch does it).
-# --skip_missing: a language without a Global PIQA config is skipped, as listed by prefetch.py.
-python experiment/run.py --models "${MODEL}" --languages "${LANG_CODE}" --no_rebuild --skip_missing \
+# No --skip_missing: prefetch.py found every task/language, so a cell that cannot load is an error and
+# stops the task (add --skip_missing via RUN_ARGS only for a language that really lacks a task).
+python experiment/run.py --models "${MODEL}" --languages "${LANG_CODE}" --no_rebuild \
     --output_dir "${OUTPUT_DIR:-experiment/output}" ${RUN_ARGS:-}
