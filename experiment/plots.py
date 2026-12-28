@@ -10,8 +10,13 @@ COLORS = ["#0072B2", "#E69F00", "#555555"]  # one colour and one marker per meth
 MARKERS = ["o", "s", "^"]
 BAND = "0.88"  # grey of the noise-floor band
 FIG1_METHODS = ["Answer-letter probability", "P(True)", "Verbalized confidence"]  # in the order of methods
-FIG1_LANGUAGES = {"eng": "English", "est": "Estonian", "azj": "North Azerbaijani", "swa": "Swahili",
-                  "kin": "Kinyarwanda (target)"}
+LANGUAGE_NAMES = {"eng": "English", "est": "Estonian", "azj": "North Azerbaijani", "swa": "Swahili",
+                  "kin": "Kinyarwanda", "lin": "Lingala", "yor": "Yoruba", "zul": "Zulu"}
+
+
+# Display name of a language code (the code itself if it is not in LANGUAGE_NAMES).
+def language_name(lang):
+    return LANGUAGE_NAMES.get(lang, lang)
 
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 7,
                      "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False})
@@ -26,7 +31,7 @@ def auroc_axis(ax):
 
 # 95th percentile of the kin noise floor, taken from the last row of the transfer table.
 def noise_floor(transfer):
-    return transfer.loc[transfer["language"] == "kin_noise_floor", "ci_high"].iloc[0]
+    return transfer.loc[transfer["language"].str.endswith("_noise_floor"), "ci_high"].iloc[0]
 
 
 # Lay out the figure, save it as PNG and PDF and close it.
@@ -52,15 +57,22 @@ def plot_fig1(auroc, methods, names, transfer, languages, target, path):
     auroc_axis(left)
     left.set_ylabel("Error detection AUROC\n(higher is better)")
     left.set_ylim(0.4, 1.0)  # room for the legend above the points
-    left.set_xticks(x, [FIG1_LANGUAGES[lang] for lang in languages], fontsize=7, rotation=35, ha="right",
+    left.set_xticks(x, [language_name(lang) + (" (target)" if lang == target else "") for lang in languages],
+                    fontsize=7, rotation=35, ha="right",
                     rotation_mode="anchor")
     left.set_xlim(-0.5, len(languages) - 0.5)
     left.get_xticklabels()[languages.index(target)].set_fontweight("bold")
-    left.set_title("Method gaps are large in the\nproxies, near zero in\nKinyarwanda", loc="left")
+    # the title states the finding only if the data shows it: method 0's lead over method 1 is smaller in the target
+    lead = auroc.loc[languages, methods[0]] - auroc.loc[languages, methods[1]]
+    if lead[target] < lead.drop(target).min():
+        title = f"Letter-probability lead is\nlarge in the proxies, smaller\nin {language_name(target)}"
+    else:
+        title = f"Error AUROC per language,\ntarget {language_name(target)}"
+    left.set_title(title, loc="left")
     left.legend(loc="upper right")
     panel_label(left, "A")
 
-    src = transfer[transfer["language"] != "kin_noise_floor"].sort_values("transfer").reset_index(drop=True)
+    src = transfer[~transfer["language"].str.endswith("_noise_floor")].sort_values("transfer").reset_index(drop=True)
     y = np.arange(len(src))
     right.axvspan(0, noise_floor(transfer), color=BAND, linewidth=0)
     # with few resamples the point estimate can fall outside its interval; the bar then stops at the point
@@ -72,10 +84,10 @@ def plot_fig1(auroc, methods, names, transfer, languages, target, path):
         right.text(r["ci_high"] + 0.006, i, f"same ranking in {r['p_green']:.0%}\nof resamples", va="center", fontsize=6.5)
     right.text(noise_floor(transfer) / 2, len(src) - 1.5, "noise floor", ha="center", va="center", rotation=90,
                fontsize=6, color="0.3")
-    right.set_yticks(y, [FIG1_LANGUAGES[lang] for lang in src["language"]], fontsize=7)
+    right.set_yticks(y, [language_name(lang) for lang in src["language"]], fontsize=7)
     right.set_ylim(-0.6, len(src) - 0.1)
     right.set_xlim(0, src["ci_high"].max() + 0.085)
-    right.set_xlabel("Gap mismatch with Kinyarwanda\n(smaller is better)")
+    right.set_xlabel(f"Gap mismatch with {language_name(target)}\n(smaller is better)")
     right.set_title("Gap mismatch per proxy,\n95% bootstrap interval\n", loc="left")
     panel_label(right, "B")
     save_figure(fig, path)
@@ -95,7 +107,10 @@ def plot_fig2(rq3, methods, names, transfer, target, path):
                   fontweight="bold" if r["language"] == target else "normal")
     auroc_axis(left)
     left.set_xlabel("Accuracy (macro-average)")
-    left.set_title("Letter-probability lead shrinks\nas accuracy falls", loc="left")
+    lead = langs[methods[0]] - langs[methods[1]]
+    shrinks = np.corrcoef(langs["accuracy"], lead)[0, 1] > 0
+    left.set_title("Letter-probability lead shrinks\nas accuracy falls" if shrinks else "Error AUROC against accuracy",
+                   loc="left")
     left.legend(loc="upper left")
 
     pairs_df = rq3[rq3["panel"] == "pair"]
@@ -115,9 +130,9 @@ def plot_fig2(rq3, methods, names, transfer, target, path):
                            textcoords="offset points", fontsize=7, ha="right" if crowded else "left")
     right.set_xlim(0, pairs_df["acc_gap"].max() * 1.15)
     right.set_ylim(0, pairs_df["transfer"].max() * 1.15)
-    right.set_xlabel("Accuracy gap to kin")
-    right.set_ylabel("Transfer distance to kin")
-    right.set_title("Sources closer in accuracy\ntransfer better", loc="left")
+    right.set_xlabel(f"Accuracy gap to {target}")
+    right.set_ylabel(f"Transfer distance to {target}")
+    right.set_title("Closer accuracy, weakly\nsmaller mismatch", loc="left")
     right.legend(loc="upper left", handletextpad=0.2)
     save_figure(fig, path)
 
@@ -134,6 +149,9 @@ def plot_fig3(rq4, methods, names, path):
     ax.set_xticks(x, ticks)
     ax.set_xlim(-0.5, len(rq4) - 0.5)
     auroc_axis(ax)
-    ax.set_title("Accuracy weighting moves the\nsource average toward kin", loc="left")
+    d = rq4.set_index("proxy")["transfer"]
+    moves = d["weighted_pairs"] < d["uniform"] and d["weighted_languages"] < d["uniform"]
+    ax.set_title(f"Accuracy weighting moves the\nsource average toward {rq4['proxy'].iloc[-1]}" if moves
+                 else f"Source averages against {rq4['proxy'].iloc[-1]}", loc="left")
     ax.legend(loc="upper right")
     save_figure(fig, path)

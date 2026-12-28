@@ -5,16 +5,29 @@
 A chat model answers multiple-choice items from Belebele (mc), SIB-200 (topic) and Global PIQA
 (piqa) in English, Estonian, North Azerbaijani, Swahili and Kinyarwanda. For its answer we record
 five confidence scores: the answer-letter probability, three P(True) variants and a verbalized
-0 to 100 number. The analysis (outside this folder) asks whether each score separates right from
-wrong answers (error AUROC), and whether that holds in the lower-resourced languages.
+0 to 100 number. `analyze.py` asks whether each score separates right from wrong answers (error
+AUROC), and whether a better-resourced proxy language reproduces the gaps between methods that
+Kinyarwanda shows.
 
 ## 2. Files
 
 - `data.py`: loads the items of a task in a language, aligned across languages by key; `check_data`.
 - `scoring.py`: loads the model, the five prompt templates, next-token probabilities, `score_item`.
 - `run.py`: command line; scores each model/task/language cell, saves it, rebuilds `all_items.csv`.
+- `analyze.py`: reads `all_items.csv`; per-cell metrics, transfer to Kinyarwanda with bootstrap, tables and figures.
+- `metrics.py`: error AUROC, ECE, review budget, method gaps, gap mismatch (transfer), direction, weights.
+- `plots.py`: the three figures written by `analyze.py`.
+- `robustness.py`: checks of the pilot findings (held-out weights, leave one model out, model and item
+  bootstrap, task and near-chance subsets, RQ3 permutation test); writes `analysis/robustness/`.
+- `ANALYSIS_PLAN.md`: analysis choices fixed before Part 2 (draft).
+- `preflight.py`: checks each model's tokenizer, prompts and (with `--load`) answer-token mass before a run.
+- `status.py`: progress of a run from the saved cells: missing, incomplete, low answer-token mass.
+- `analyze_all.py`: `analyze.py` and `robustness.py` for every target, then RQ1-RQ4 per target in
+  `analysis/SUMMARY.md`.
+- `rocket/`: setup, download and Slurm job scripts for running Part 2 on Rocket; see `rocket/README.md`.
 - `requirements.txt`: Python packages (torch is installed separately).
 - `output/all_items.csv`: one row per scored item (committed). `output/cells/`: one file per cell (not committed).
+- `analysis/`: outputs of `analyze.py` (CSV tables, `table_main.tex`, figures as PNG and PDF).
 
 ## 3. What happens for one item
 
@@ -95,6 +108,8 @@ means the model answers with exactly those tokens; run.py warns if a cell's mean
 
 ## 6. How to run
 
+Part 2 runs on Rocket: follow `rocket/README.md`. The commands below are the same steps by hand.
+
 Install torch for your platform first (https://pytorch.org; on Apple Silicon the default wheel
 supports MPS), then `pip install -r experiment/requirements.txt`. Gated models such as Gemma need
 `hf auth login` and accepting the license on the model page. The device is cuda, else mps, else cpu.
@@ -111,6 +126,11 @@ output, not saved), roughly 35 to 80 minutes per model; MPS speed is unknown. Re
 command skips every cell whose file already has the expected item keys, so it resumes an interrupted
 run; `--overwrite` rescores saved cells. Afterwards commit `experiment/output/all_items.csv`.
 
+Then `python experiment/analyze.py` (no model needed; about 6 minutes with the default 1000
+bootstrap resamples) writes everything in `experiment/analysis/`. `python experiment/robustness.py`
+(about 1.5 minutes) then writes `experiment/analysis/robustness/`; it first checks that its full-data
+numbers equal the committed `analysis/` tables.
+
 ## 7. Adding a model
 
 Pass its Hugging Face id to `--models`; it needs a chat template. If an answer choice is not one
@@ -119,16 +139,26 @@ In its 20-item test, check that the mass values are close to 1 for every prompt.
 
 ## 8. Known issues
 
+- Answer-token mass in the pilot: Qwen2.5-3B on Belebele in North Azerbaijani has mean `mass_answer`
+  0.886 (11% of its items below 0.5), the only pilot cell below 0.90 for the answer prompt; its
+  answer-letter probabilities are less trustworthy. Llama 3.2 3B on SIB-200 is below 0.90 for the A/B
+  P(True) prompt in eng, est, azj and swa (that wording is not reported). `status.py` lists such cells.
 - The A/B P(True) version follows the proposed letter. On 200 test items with Qwen2.5-3B, mean
   P(True) was 0.79 when the proposed letter was A and 0.10 otherwise; 0.19 vs 0.24 for True/False;
   0.40 vs 0.41 for 1/0 (`results_local/ptrue_check.csv` at commit 7bc0df2, earlier item text).
 - Verbalized answers bunch at a few values: 158 of 200 were "5", "100" or "0"
-  (`results_local/all_items.csv` at commit 14f35a3, earlier item text). In the current 20-item test,
-  "100", "60" and "0" make up 260 of 300 (`output/all_items.csv`).
+  (`results_local/all_items.csv` at commit 14f35a3, earlier item text). In the full run, the three
+  most frequent answers make up 5485 of 6035 for Qwen2.5-3B ("100", "0", "60"), 5930 of 6035 for
+  Gemma 2 2B ("95", "90", "100") and 5952 of 6035 for Llama 3.2 3B ("80", "100", "90")
+  (`output/all_items.csv`).
 - Small models are near chance in some languages: in the pilot, OLMo-2 1B, Llama-3.2 1B and
   SmolLM2 1.7B scored 0.12 to 0.16 on topic in every language, chance 0.14
-  (`results/summary_metrics.csv`). Qwen2.5-3B in the 20-item test: piqa 0.20 to 0.30 in est, azj,
-  swa and kin, chance 0.25; mc kin 0.10 (`output/all_items.csv`).
+  (`results/summary_metrics.csv`). In the full run, 8 of 45 cells per method are at or below chance
+  (accuracy minus its 95% half-width): all are piqa (103 items, chance 0.25), with accuracy 0.22 to
+  0.34 in est, azj, swa or kin; kin piqa is near chance for all three models (`analysis/cells.csv`).
+- The bootstrap in `analyze.py` resamples items, not models, so its intervals and the noise floor
+  leave out variation between the three models.
+- The accuracy weights in RQ4 are set from Kinyarwanda test-set accuracy, not held-out items.
 - The pilot's Estonian Belebele results used different items: `est_Latn` is stored in a different
   row order, and the pilot picked rows by position after a shuffle (12 of 50 gold letters matched
   English; `docs/pilot-baseline-2026-12-07.md`). This folder matches items by key instead.
@@ -137,4 +167,7 @@ In its 20-item test, check that the mass values are close to 1 for every prompt.
 
 Tested: Windows 11, CUDA (RTX 5060, 8 GB), torch 2.11.0, Qwen2.5-3B-Instruct, 20 items per cell,
 and `--check_data` at full size. The 300 rows match the previous pipeline (commit 7bc0df2) exactly.
-Not tested: macOS or MPS, CPU, `--dtype float32`, Gemma 2 2B, a third model, full-size runs.
+Full runs (all 1207 items per language) are done for Qwen2.5-3B-Instruct, gemma-2-2b-it and
+Llama-3.2-3B-Instruct: 18105 rows in `output/all_items.csv`. The intermediate report states these
+ran on a Mac mini M4 (MPS). `analyze.py` reproduces the committed `analysis/` tables exactly.
+Not tested: CPU, `--dtype float32`.

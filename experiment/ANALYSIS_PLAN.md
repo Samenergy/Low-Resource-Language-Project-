@@ -1,0 +1,40 @@
+# Analysis plan for Part 2 (DRAFT: confirm before any Part 2 model run)
+
+Written 2026-12-28, before Part 2 data exists. Everything below is fixed from the pilot. Once Part 2
+runs start, change it only with a dated note under "Changes", giving the reason.
+
+## Fixed choices
+
+1. **Methods.** M1 answer-letter probability (`conf_logprob`), M2 P(True) with the 1/0 wording
+   (`conf_ptrue_01`), M3 verbalized confidence (`conf_verbal`). The A/B and True/False P(True)
+   wordings are recorded but not reported. The 1/0 wording was chosen in the pilot because the A/B
+   score followed the proposed letter; that reason is stated in the report.
+2. **Quality score.** Error AUROC per model × task × language cell, then the plain mean over cells
+   for a language. Every task counts the same, whatever its number of items.
+3. **Gap mismatch.** d(S) = mean over the 3 method pairs of |g_S − g_T| (Eq. 1 in the report).
+4. **Same ranking.** Every one of the 3 gaps has the same sign in S and T.
+5. **Noise floor.** 95th percentile of d between the target on all items and the target on items
+   resampled within each task (1000 resamples, seed 42). A proxy "matches" only if d is at or below it.
+6. **Weights (RQ4).** w ∝ 0.5^(|acc_S − acc_T| / 5 points), for languages and for language–model
+   pairs. The target accuracy comes from **development items only**, never the items d is measured on.
+7. **Uncertainty.** Main intervals come from resampling models and items together
+   (`robustness.py`, section 3). The item-only bootstrap of `analyze.py` is reported too, labelled as such.
+8. **Required checks, reported whatever they show.** Leave one model out; near-chance cells dropped;
+   each task alone; held-out weights. A claim goes in the abstract only if it holds in the main
+   analysis and in leave one model out.
+9. **Near chance.** A cell is near chance if accuracy minus its 95% Wald half-width is at or below
+   1 / number of options. Such cells stay in the main analysis and are dropped in a sensitivity check.
+10. **RQ3.** Spearman ρ between accuracy gap and d over language–model pairs, with a permutation
+    p-value (10000 permutations), overall and per model.
+
+## Open decisions (team to settle before Part 2 runs)
+
+- Size of the development split for the weights: half of the items, as in `robustness.py`, or a
+  fixed small set (for example 100 items per task), which is closer to what a real target would have.
+- Whether a Part 2 language missing a task (Global PIQA does not cover every language) is dropped,
+  or kept with the tasks it has.
+- Whether 4-bit quantised models count as the same model family as the bfloat16 pilot models.
+
+## Changes
+
+(none yet)

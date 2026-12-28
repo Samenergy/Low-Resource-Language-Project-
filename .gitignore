@@ -4,3 +4,7 @@ __pycache__/
 .idea/
 results_timing/
 experiment/output/cells/
+experiment/output_test/
+experiment/rocket/logs/
+experiment/rocket/env.sh
+hf_cache/

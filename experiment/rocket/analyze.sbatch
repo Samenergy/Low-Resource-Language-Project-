@@ -1,0 +1,16 @@
+#!/bin/bash
+# Step 4 analysis on a CPU node, after rebuild.sbatch: every target, then analysis/SUMMARY.md.
+# Edit TARGETS and RELATED below (RQ2: the source related to each target).
+#SBATCH --job-name=conf-analyze
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=16G
+#SBATCH --time=02:00:00
+#SBATCH --output=experiment/rocket/logs/%x_%j.out
+# TODO if needed: #SBATCH --partition=<cpu partition> and #SBATCH --account=<account>
+set -euo pipefail
+cd "${SLURM_SUBMIT_DIR}"
+source experiment/rocket/env.sh
+TARGETS="${TARGETS:-kin lin yor zul}"
+RELATED="${RELATED:-kin=swa lin=swa yor=swa zul=swa}"   # TODO: the team's choice of related proxy per target
+python experiment/status.py --not_available ${NOT_AVAILABLE:-} || echo "WARNING: some cells are missing or incomplete"
+python experiment/analyze_all.py --targets ${TARGETS} --related ${RELATED} ${ANALYZE_ARGS:-}

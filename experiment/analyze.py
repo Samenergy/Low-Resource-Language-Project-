@@ -12,9 +12,21 @@ from metrics import (accuracy_weight, direction, ece, error_auroc, gaps, percent
                      share_green, share_smaller, transfer_value, weighted_mean)
 from plots import plot_fig1, plot_fig2, plot_fig3
 
+# Defaults are the pilot; --target and --sources change them (set_languages). The lists are changed
+# in place so modules that imported them (robustness.py) see the same values.
 SOURCES = ["eng", "est", "azj", "swa"]
 TARGET = "kin"
 LANGUAGES = SOURCES + [TARGET]
+
+
+def set_languages(target, sources):
+    """Use another target and other source languages for every function in this module."""
+    global TARGET
+    if target in sources:
+        raise SystemExit(f"--target {target} is also in --sources.")
+    TARGET = target
+    SOURCES[:] = list(sources)
+    LANGUAGES[:] = SOURCES + [TARGET]
 CELL = ["model", "task", "language"]
 
 
@@ -26,6 +38,8 @@ def parse_args():
     p.add_argument("--outdir", type=Path, default=here / "analysis")
     p.add_argument("--ptrue", default="conf_ptrue_01", help="P(True) column used as a main method.")
     p.add_argument("--n_boot", type=int, default=1000)
+    p.add_argument("--target", default=TARGET, help="Target language (short code from data.py).")
+    p.add_argument("--sources", nargs="+", default=list(SOURCES), help="Source (proxy) languages.")
     return p.parse_args()
 
 
@@ -39,6 +53,21 @@ def load_data(path):
     if df["conf_verbal"].max() > 1:
         df["conf_verbal"] = df["conf_verbal"] / 100
         print(f"conf_verbal was on a 0 to 100 scale: divided by 100, now max {df['conf_verbal'].max():.4f}")
+    return df
+
+
+# Keep only the target and source languages; stop if one of them has no rows or a cell is missing.
+def select_languages(df):
+    missing = [lang for lang in LANGUAGES if lang not in set(df["language"])]
+    if missing:
+        raise SystemExit(f"No rows for {missing} in the input.")
+    df = df[df["language"].isin(LANGUAGES)].copy()
+    counts = df.groupby(["model", "task"])["language"].nunique()
+    incomplete = counts[counts < len(LANGUAGES)]
+    if len(incomplete):
+        print("WARNING: model/task pairs not scored in every language (the language means then mix "
+              "different tasks):", "; ".join(f"{m} {t}" for m, t in incomplete.index))
+    print(f"target {TARGET}, sources {' '.join(SOURCES)}")
     return df
 
 
@@ -134,7 +163,7 @@ def transfer_table(auroc, pairs, boot_values, floor, boot_directions):
         src_gaps = gaps(auroc.loc[lang], pairs)
         row = {"language": lang}
         row |= {f"source_{n}": v for n, v in zip(names, src_gaps)}
-        row |= {f"kin_{n}": v for n, v in zip(names, kin_gaps)}
+        row |= {f"{TARGET}_{n}": v for n, v in zip(names, kin_gaps)}
         row |= {"transfer": transfer_value(src_gaps, kin_gaps), "direction": direction(src_gaps, kin_gaps),
                 "ci_low": percentile(boot_values[lang], 2.5), "ci_high": percentile(boot_values[lang], 97.5),
                 "boot_valid": int(np.sum(~np.isnan(boot_values[lang]))),
@@ -142,7 +171,7 @@ def transfer_table(auroc, pairs, boot_values, floor, boot_directions):
                 "p_closer_than_eng": np.nan if lang == "eng" else share_smaller(boot_values[lang], boot_values["eng"]),
                 "p_closest": closest[lang]}
         rows.append(row)
-    row = {"language": "kin_noise_floor"} | {f"kin_{n}": v for n, v in zip(names, kin_gaps)}
+    row = {"language": f"{TARGET}_noise_floor"} | {f"{TARGET}_{n}": v for n, v in zip(names, kin_gaps)}
     row |= {"transfer": percentile(floor, 50), "direction": "", "ci_low": np.nan,
             "ci_high": percentile(floor, 95), "boot_valid": int(np.sum(~np.isnan(floor)))}
     rows.append(row)
@@ -240,9 +269,10 @@ def diagnostics_table(cells):
 # Run every step and write all outputs.
 def main():
     args = parse_args()
+    set_languages(args.target, args.sources)
     start = time.time()
     args.outdir.mkdir(parents=True, exist_ok=True)
-    df = load_data(args.input)
+    df = select_languages(load_data(args.input))
     print("models:", ", ".join(df["model"].unique()))
     methods = ["conf_logprob", args.ptrue, "conf_verbal"]
     names = {"conf_logprob": "Log-probability", args.ptrue: "P(True)", "conf_verbal": "Verbalized"}

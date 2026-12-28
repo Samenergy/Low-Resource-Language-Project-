@@ -1,0 +1,16 @@
+# Short language codes from experiment/data.py (LANGUAGE_CONFIGS); # lines are ignored.
+# Every code here must also be in LANGUAGE_CONFIGS. Add the 15 Part 2 proxies in both places.
+
+# pilot
+eng
+est
+azj
+swa
+kin
+
+# Part 2 targets
+lin
+yor
+zul
+
+# Part 2 proxies: add here

@@ -1,0 +1,5 @@
+group,n_pairs,spearman_rho,p_permutation
+all pairs,12,0.5174825174825175,0.0967
+Qwen/Qwen2.5-3B-Instruct,4,0.7999999999999999,0.3236
+google/gemma-2-2b-it,4,0.7999999999999999,0.335
+meta-llama/Llama-3.2-3B-Instruct,4,-0.6000000000000001,0.4169

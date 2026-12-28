@@ -1,20 +1,37 @@
 """Items of Belebele (mc), SIB-200 (topic) and Global PIQA (piqa), aligned across languages by key."""
 
+import functools
 import random
 
 from datasets import load_dataset
 
-LANGUAGES = ["eng", "est", "azj", "swa", "kin"]
+# Every language the pipeline knows: short code -> (Belebele / SIB-200 config, Global PIQA config).
+# Belebele and SIB-200 use FLORES-200 codes; Global PIQA uses lowercase codes and ISO 639-3
+# individual languages (Estonian ekk, Swahili swh). To add a language, add one line here and run
+# `run.py --check_data --languages <code>` on Rocket: it reports which tasks have the language.
+# Part 2 codes below are not yet verified against the datasets (no downloads on the local machine).
+LANGUAGE_CONFIGS = {
+    # pilot
+    "eng": ("eng_Latn", "eng_latn"),
+    "est": ("est_Latn", "ekk_latn"),
+    "azj": ("azj_Latn", "azj_latn"),
+    "swa": ("swh_Latn", "swh_latn"),
+    "kin": ("kin_Latn", "kin_latn"),
+    # Part 2 targets (unverified)
+    "lin": ("lin_Latn", "lin_latn"),
+    "yor": ("yor_Latn", "yor_latn"),
+    "zul": ("zul_Latn", "zul_latn"),
+    # Part 2 proxies: add the team's 15 proxy languages here.
+}
 
-FLORES_CODES = {"eng": "eng_Latn", "est": "est_Latn", "azj": "azj_Latn", "swa": "swh_Latn", "kin": "kin_Latn"}
+LANGUAGES = list(LANGUAGE_CONFIGS)
+
+PILOT_LANGUAGES = ["eng", "est", "azj", "swa", "kin"]
 
 TASKS = {
-    "mc": {"dataset": "facebook/belebele", "configs": FLORES_CODES},
-    "topic": {"dataset": "Davlan/sib200", "configs": FLORES_CODES},
-    "piqa": {
-        "dataset": "mrlbenchmarks/global-piqa-parallel",
-        "configs": {"eng": "eng_latn", "est": "ekk_latn", "azj": "azj_latn", "swa": "swh_latn", "kin": "kin_latn"},
-    },
+    "mc": {"dataset": "facebook/belebele", "configs": {k: v[0] for k, v in LANGUAGE_CONFIGS.items()}},
+    "topic": {"dataset": "Davlan/sib200", "configs": {k: v[0] for k, v in LANGUAGE_CONFIGS.items()}},
+    "piqa": {"dataset": "mrlbenchmarks/global-piqa-parallel", "configs": {k: v[1] for k, v in LANGUAGE_CONFIGS.items()}},
 }
 
 CATEGORIES = ["science/technology", "travel", "politics", "sports", "health", "entertainment", "geography"]
@@ -25,6 +42,21 @@ LETTERS = "ABCDEFG"
 def load_split(task, lang):
     """The test split of one task in one language."""
     return load_dataset(TASKS[task]["dataset"], TASKS[task]["configs"][lang], split="test")
+
+
+@functools.lru_cache(maxsize=None)
+def is_available(task, lang):
+    """True if the dataset of `task` has a config for `lang` (asks the Hub, or the cache when offline)."""
+    from datasets import get_dataset_config_names
+    try:
+        return TASKS[task]["configs"][lang] in get_dataset_config_names(TASKS[task]["dataset"])
+    except Exception as exc:  # offline without a cached config list: fall back to trying to load it
+        try:
+            load_split(task, lang)
+            return True
+        except Exception:
+            print(f"  could not list or load {task}/{lang}: {exc}")
+            return False
 
 
 def row_key(task, row):
@@ -115,12 +147,17 @@ def check_data(tasks, languages, num_samples=None):
         keys = select_keys(task, num_samples)
         reference = None
         for lang in languages:
+            if not is_available(task, lang):
+                print(f"{task} {lang}: NOT AVAILABLE (no config {TASKS[task]['configs'][lang]!r} "
+                      f"in {TASKS[task]['dataset']}); not an error, but this cell cannot be scored")
+                continue
             items = load_items(task, lang, keys)
             pairs = [(item["item_key"], item["gold"]) for item in items]
-            reference = reference or pairs
+            if reference is None:
+                reference, reference_lang = pairs, lang
             same = pairs == reference
             ok = ok and same
             print(f"{task} {lang}: {len(items)} items, first {pairs[0]}, "
-                  f"{'keys, order and gold match ' + languages[0] if same else 'MISMATCH with ' + languages[0]}")
+                  f"{'keys, order and gold match ' + reference_lang if same else 'MISMATCH with ' + reference_lang}")
     print("CHECK PASSED" if ok else "CHECK FAILED")
     return ok

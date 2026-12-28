@@ -73,9 +73,14 @@ def check_tokens(tokenizer, model_id):
 
 
 def chat_prompt(tokenizer, message):
-    """The message as the only user turn of the model's chat template."""
+    """The message as the only user turn of the model's chat template.
+
+    enable_thinking=False turns off reasoning mode in templates that have one (SmolLM3, Qwen3), so the
+    next token is the answer and not <think>. Templates without that variable ignore it, so pilot
+    prompts are unchanged (preflight.py checks this for each model).
+    """
     return tokenizer.apply_chat_template([{"role": "user", "content": message}],
-                                         tokenize=False, add_generation_prompt=True)
+                                         tokenize=False, add_generation_prompt=True, enable_thinking=False)
 
 
 def encode(tokenizer, model, prompt):

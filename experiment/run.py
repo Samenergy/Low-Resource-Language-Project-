@@ -1,6 +1,7 @@
 """Score every item for each model, task and language; save each cell and rebuild all_items.csv."""
 
 import argparse
+import os
 import re
 import sys
 import time
@@ -9,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from data import LANGUAGES, TASKS, check_data, load_items, select_keys
+from data import LANGUAGES, PILOT_LANGUAGES, TASKS, check_data, is_available, load_items, select_keys
 from scoring import check_tokens, load_model, score_item
 
 COLUMNS = ["model", "task", "language", "item_key", "n_options", "gold", "pred", "correct",
@@ -29,13 +30,48 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--models", nargs="+", help="Hugging Face chat model ids.")
     p.add_argument("--tasks", nargs="+", default=list(TASKS), choices=list(TASKS))
-    p.add_argument("--languages", nargs="+", default=LANGUAGES, choices=LANGUAGES)
+    p.add_argument("--languages", nargs="+", default=PILOT_LANGUAGES, choices=LANGUAGES)
     p.add_argument("--num_samples", default="all", help='Items per task: an integer or "all".')
     p.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
     p.add_argument("--output_dir", type=Path, default=Path(__file__).parent / "output")
     p.add_argument("--overwrite", action="store_true", help="Rescore cells that are already saved.")
     p.add_argument("--check_data", action="store_true", help="Check item alignment without a model, then exit.")
+    p.add_argument("--skip_missing", action="store_true",
+                   help="Skip a task/language whose dataset has no config for the language (default: stop).")
+    p.add_argument("--no_rebuild", action="store_true",
+                   help="Do not rebuild all_items.csv after each cell (for parallel jobs; run --rebuild_only after).")
+    p.add_argument("--rebuild_only", action="store_true", help="Only rebuild all_items.csv from saved cells, then exit.")
+    p.add_argument("--restore_cells", action="store_true",
+                   help="Write cells/ from all_items.csv (cells not committed, e.g. a fresh clone), then exit. "
+                        "Existing cell files are kept. Saves rescoring models that are already in all_items.csv.")
     return p.parse_args()
+
+
+def cell_path(output_dir, model_id, task, lang):
+    """File of one saved cell."""
+    return output_dir / "cells" / f"{re.sub(r'[^A-Za-z0-9]+', '_', model_id)}_{task}_{lang}.csv"
+
+
+def read_items(path):
+    """An item table as saved by run.py (item keys and verbal answers stay strings)."""
+    # round_trip: read every float exactly as written, so restoring and rebuilding change no digit.
+    return pd.read_csv(path, dtype={"item_key": str, "verbal_raw": str}, keep_default_na=False, na_values=[""],
+                       float_precision="round_trip")
+
+
+def restore_cells(output_dir):
+    """Split all_items.csv back into one file per cell, in its row order; keep cell files that exist."""
+    (output_dir / "cells").mkdir(parents=True, exist_ok=True)
+    written = kept = 0
+    for (model_id, task, lang), g in read_items(output_dir / "all_items.csv").groupby(
+            ["model", "task", "language"], sort=False):
+        path = cell_path(output_dir, model_id, task, lang)
+        if path.exists():
+            kept += 1
+            continue
+        g[COLUMNS].to_csv(path, index=False)
+        written += 1
+    print(f"restored {written} cell files, kept {kept} existing, in {output_dir / 'cells'}")
 
 
 def cell_is_done(path, keys):
@@ -81,9 +117,13 @@ def mass_warnings(df, label):
 
 def rebuild_all_items(output_dir):
     """Concatenate every saved cell into all_items.csv (columns missing from older cells stay empty)."""
-    cells = [pd.read_csv(path, dtype={"item_key": str, "verbal_raw": str}, keep_default_na=False, na_values=[""])
-             for path in sorted((output_dir / "cells").glob("*.csv"))]
-    pd.concat(cells).reindex(columns=COLUMNS).to_csv(output_dir / "all_items.csv", index=False)
+    # Sort by the plain file name: Path sorting ignores case on Windows, which would change the row order.
+    paths = sorted((output_dir / "cells").glob("*.csv"), key=lambda path: path.name)
+    cells = [read_items(path) for path in paths]
+    # Write to a temporary file and rename, so a reader never sees a half-written file.
+    tmp = output_dir / f"all_items.csv.tmp{os.getpid()}"
+    pd.concat(cells).reindex(columns=COLUMNS).to_csv(tmp, index=False)
+    os.replace(tmp, output_dir / "all_items.csv")
 
 
 def main():
@@ -92,6 +132,13 @@ def main():
     num_samples = None if args.num_samples == "all" else int(args.num_samples)
     if args.check_data:
         sys.exit(0 if check_data(args.tasks, args.languages, num_samples) else 1)
+    if args.restore_cells:
+        restore_cells(args.output_dir)
+        return
+    if args.rebuild_only:
+        rebuild_all_items(args.output_dir)
+        print("rebuilt", args.output_dir / "all_items.csv")
+        return
     if not args.models:
         sys.exit("--models is required unless --check_data is given.")
 
@@ -102,7 +149,13 @@ def main():
             keys = select_keys(task, num_samples)
             for lang in args.languages:
                 label = f"[{model_id} | {task} | {lang}]"
-                path = args.output_dir / "cells" / f"{re.sub(r'[^A-Za-z0-9]+', '_', model_id)}_{task}_{lang}.csv"
+                if not is_available(task, lang):
+                    if args.skip_missing:
+                        print(label, "skipped, the dataset has no config for this language")
+                        continue
+                    sys.exit(f"{label}: the dataset has no config for this language; "
+                             f"pass --skip_missing to skip such cells.")
+                path = cell_path(args.output_dir, model_id, task, lang)
                 if not args.overwrite and cell_is_done(path, keys):
                     print(label, "skipped, already saved")
                     continue
@@ -111,7 +164,8 @@ def main():
                     check_tokens(tokenizer, model_id)
                 df, seconds_per_item = score_cell(tokenizer, model, model_id, task, lang, load_items(task, lang, keys))
                 df.to_csv(path, index=False)
-                rebuild_all_items(args.output_dir)
+                if not args.no_rebuild:
+                    rebuild_all_items(args.output_dir)
                 print(label, summary_line(df, seconds_per_item))
                 for warning in mass_warnings(df, label):
                     print(warning)
