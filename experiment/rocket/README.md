@@ -13,6 +13,18 @@ account): check them with `module avail`, `sinfo -o "%P %G %l"` and the HPC docu
 
 ## 1. Setup (once)
 
+With an existing environment (the team has `~/work/.venv-calib` and `~/hf_cache`), only write `env.sh`:
+
+```
+cat > experiment/rocket/env.sh <<'EOF'
+export PYTHONNOUSERSITE=1
+source $HOME/work/.venv-calib/bin/activate
+export HF_HOME=$HOME/hf_cache
+EOF
+```
+
+Otherwise create a new one:
+
 ```
 git clone <repo> && cd <repo>
 # edit PYTHON_MODULE and CUDA_INDEX in experiment/rocket/setup_env.sh, then:

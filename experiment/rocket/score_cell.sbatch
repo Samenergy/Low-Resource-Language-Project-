@@ -1,17 +1,16 @@
 #!/bin/bash
 # One array task = one model x one language (all three tasks). Submit with submit.sh, not directly.
 #
-# EDIT the #SBATCH lines for Rocket: check partitions and GPU names with `sinfo -o "%P %G %l"`.
+# Rocket settings (account, partition and GPU as in the team's apertus_smoke.sbatch). Set --time from
+# the 20-item test: seconds per item x 1207 x 1.5.
+#SBATCH --account=ealloc_ati-1-tran
 #SBATCH --job-name=conf-score
 #SBATCH --partition=gpu
-#SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
+#SBATCH --gres=gpu:a100-80g:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
 #SBATCH --time=04:00:00
 #SBATCH --output=experiment/rocket/logs/%x_%A_%a.out
-# TODO if needed: #SBATCH --account=<your project account>
-# 8B models in bfloat16 need about 16 GB of GPU memory plus activations: ask for a GPU with >= 24 GB,
-# e.g. #SBATCH --gres=gpu:a100:1 (the GPU type name on Rocket may differ).
 set -euo pipefail
 
 cd "${SLURM_SUBMIT_DIR}"

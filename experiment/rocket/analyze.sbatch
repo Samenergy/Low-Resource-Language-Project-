@@ -6,7 +6,8 @@
 #SBATCH --mem=16G
 #SBATCH --time=02:00:00
 #SBATCH --output=experiment/rocket/logs/%x_%j.out
-# TODO if needed: #SBATCH --partition=<cpu partition> and #SBATCH --account=<account>
+#SBATCH --account=ealloc_ati-1-tran
+# No --partition: Slurm's default partition (CPU). Set one if the default does not accept the account.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR}"
 source experiment/rocket/env.sh
