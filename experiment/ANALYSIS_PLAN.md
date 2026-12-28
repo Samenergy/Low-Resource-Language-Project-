@@ -28,11 +28,16 @@ runs start, change it only with a dated note under "Changes", giving the reason.
     p-value (10000 permutations), overall and per model.
 11. **Prompt date.** Llama 3.2, Apertus and SmolLM3 templates write the current date into the system
     prompt; `scoring.chat_prompt` fixes it to 2026-01-01 (`FIXED_DATE`), so prompts do not depend on
-    the day of scoring. The pilot Llama cells were scored with their own run date; rescoring them on Rocket is
-    recommended (to confirm).
+    the day of scoring. The pilot Llama cells were scored with their own run date. All pilot models are
+    rescored on Rocket (`RESCORE_PILOT=1`): the 20-item test showed 1-4% of answers differ between the
+    pilot hardware and Rocket, so all cells come from one GPU type and software stack (to confirm).
 12. **Verbalized parsing.** At most 24 new tokens; the number is the first "N%" or number after
     "confidence", else the first whole number from 0 to 100. Identical to the pilot parser on all 18105
     pilot rows. A model whose verbal answers parse for under 90% of items in a cell is reported as such.
+13. **Low mass.** A cell where the mean answer-token mass of a main method's prompt (letter or 1/0) is
+    below 0.90 stays in the main analysis, with P(True) = P(1) / (P(1) + P(0)); `robustness.py` reports
+    the analysis without such cells (`drop_low_mass_cells`). SmolLM3's 1/0 prompt is below 0.90 in every
+    cell of the 20-item test, so this check also shows whether SmolLM3 drives the results.
 
 ## Open decisions (team to settle before Part 2 runs)
 

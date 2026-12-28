@@ -23,6 +23,9 @@ from analyze import CELL, SOURCES, TARGET, load_data, select_languages, set_lang
 from metrics import accuracy_weight, direction, gaps, percentile, transfer_value, weighted_mean
 
 METHODS = ["conf_logprob", "conf_ptrue_01", "conf_verbal"]
+# prompt mass that belongs to each main method (verbal is generated text, so it has none)
+MASS_OF_METHOD = {"conf_logprob": "mass_answer", "conf_ptrue_01": "mass_ptrue_01"}
+MIN_MEAN_MASS = 0.90  # as in run.py
 PAIRS = [(METHODS[0], METHODS[1]), (METHODS[0], METHODS[2]), (METHODS[1], METHODS[2])]
 PROXIES = SOURCES + ["uniform", "weighted_languages", "weighted_pairs"]
 
@@ -66,7 +69,8 @@ def build_cells(df):
             raise ValueError(f"cell {key} is missing items")
         cells[key] = {"correct": g["correct"].to_numpy(int),
                       **{m: g[m].to_numpy(float) for m in METHODS},
-                      "n_options": int(g["n_options"].iloc[0])}
+                      "n_options": int(g["n_options"].iloc[0]),
+                      "mass": {c: g[c].mean() for c in MASS_OF_METHOD.values() if c in g}}
     return cells, order
 
 
@@ -245,6 +249,11 @@ def model_item_bootstrap(cells, order, models, n_boot, rng):
     return boot, pd.DataFrame(summary)
 
 
+def low_mass_cells(cells):
+    """Cells where a main method's prompt has mean answer-token mass below MIN_MEAN_MASS."""
+    return {key for key, c in cells.items() if any(v < MIN_MEAN_MASS for v in c["mass"].values())}
+
+
 def subsets(cells, order, near_chance, n_floor, rng):
     """d of every proxy and the kin noise floor on subsets of cells."""
     variants = {
@@ -254,14 +263,19 @@ def subsets(cells, order, near_chance, n_floor, rng):
         "mc_only": lambda m, t, l: t == "mc",
         "topic_only": lambda m, t, l: t == "topic",
         "piqa_only": lambda m, t, l: t == "piqa",
+        # added later: it gets its own random generator (below) so all other results keep their draws
+        "drop_low_mass_cells": lambda m, t, l: (m, t, l) not in low_mass,
     }
+    low_mass = low_mass_cells(cells)
+    print(f"  low-mass cells (main-method prompt mean mass < {MIN_MEAN_MASS}): {len(low_mass)}")
     rows = []
     for name, keep in variants.items():
         stats = cell_stats(cells, keep=keep)
         res = evaluate(stats)
         d = d_row(res)
         singles = {s: d[s] for s in SOURCES}
-        floor = noise_floor(cells, order, keep, n_floor, rng)
+        floor = noise_floor(cells, order, keep, n_floor,
+                            np.random.default_rng(43) if name == "drop_low_mass_cells" else rng)
         rows.append({"subset": name, "cells": len(stats), "kin_accuracy": stats.loc[stats["language"] == TARGET, "accuracy"].mean()}
                     | d | {"noise_floor": floor,
                            "english_worst_single": max(singles, key=singles.get) == "eng",

@@ -68,15 +68,25 @@ OUTPUT_DIR=experiment/output_test RUN_ARGS="--num_samples 20" bash experiment/ro
 Look at `experiment/rocket/logs/`: every cell prints accuracy, mean scores, masses, verbal parse rate
 and seconds per item. Use the seconds per item to set `--time` in `score_cell.sbatch` (one task = one
 model and one language, 1207 items, 5 prompts each), with a margin. Any mass WARNING: stop and look.
+Then compare with the pilot item by item: `python experiment/compare_pilot.py --new experiment/output_test`.
+
+Result of the test on 2026-12-28 (all 120 cells done): 0.14-0.76 s/item, so a task takes at most 15 min
+and `--time` is 1 h. Qwen and Gemma, with unchanged prompts, gave a different answer than the pilot on
+1-1.3% of items, Llama (prompt date changed) on 4.3%; confidence scores moved by up to 0.1-0.4 on single
+items. SmolLM3's 1/0 P(True) prompt has mass 0.68-0.89 in every cell (it starts a sentence instead of
+answering `1`/`0`); `robustness.py` reports the subset without low-mass cells.
 
 ## 5. Full run
 
 ```
-bash experiment/rocket/submit.sh
+RESCORE_PILOT=1 bash experiment/rocket/submit.sh    # recommended: all models scored on Rocket
+bash experiment/rocket/submit.sh                    # or: keep the pilot cells from the Mac run
 ```
 
-In a fresh clone it first restores `experiment/output/cells/` from the committed `all_items.csv`, so the
-pilot models are not rescored for the pilot languages. One array task per model x language, at most
+It first copies the pilot items to `experiment/output/pilot_all_items.csv` (for `compare_pilot.py`).
+Without `RESCORE_PILOT=1`, a fresh clone restores `experiment/output/cells/` from the committed
+`all_items.csv`, so the pilot models are not rescored for the pilot languages. With it, every cell is
+scored on Rocket (same GPU, software and prompts for all models; recommended, see step 4). One array task per model x language, at most
 8 at once (`%8` in `submit.sh`), then `rebuild.sbatch` writes `all_items.csv`. A failed or timed-out
 task: run `submit.sh` again; finished cells are skipped. Check with `squeue -u $USER` and the logs.
 
@@ -104,7 +114,6 @@ non-target language unless `--sources` is given. Then commit `experiment/output/
 
 ## Notes
 
-- New cells of pilot models (pilot models in Part 2 languages) are scored on Rocket's GPUs, the pilot
-  cells were not; bfloat16 results differ slightly between GPU types. Say so in the report, or rescore
-  the pilot models on Rocket too (delete their cells before step 5).
+- Without `RESCORE_PILOT=1` the pilot cells come from the Mac run and the rest from Rocket; bfloat16
+  results differ between them (step 4). Rescoring everything on Rocket avoids mixing the two.
 - 8B models in bfloat16 take about 16 GB of GPU memory: ask for a GPU with at least 24 GB.

@@ -3,6 +3,8 @@
 # From the repository root on a Rocket login node:
 #   OUTPUT_DIR=experiment/output_test RUN_ARGS="--num_samples 20" bash experiment/rocket/submit.sh   # test first
 #   bash experiment/rocket/submit.sh                                                                # full run
+#   RESCORE_PILOT=1 bash experiment/rocket/submit.sh       # full run that also rescores the pilot models
+#     (recommended: the 20-item test showed 1-4% of answers differ between the pilot hardware and Rocket)
 # A test with --num_samples must use its own OUTPUT_DIR: in experiment/output its rebuild would replace the
 # full all_items.csv with 20-item cells.
 # Saved cells are skipped, so resubmitting resumes after a failure or time-out.
@@ -16,10 +18,19 @@ OUTPUT_DIR="${OUTPUT_DIR:-experiment/output}"
 if [[ "${RUN_ARGS:-}" == *num_samples* && "${OUTPUT_DIR}" == "experiment/output" ]]; then
     echo "RUN_ARGS has --num_samples: set OUTPUT_DIR to a test folder (e.g. experiment/output_test)."; exit 1
 fi
-if [[ "${OUTPUT_DIR}" == "experiment/output" && ! -d experiment/output/cells ]]; then
-    # Fresh clone: cells/ is not committed. Recreate it from all_items.csv so pilot cells are not rescored.
-    source experiment/rocket/env.sh
-    python experiment/run.py --restore_cells
+if [[ "${OUTPUT_DIR}" == "experiment/output" ]]; then
+    # Keep the pilot items: rebuild.sbatch overwrites all_items.csv, compare_pilot.py reads this copy.
+    if [[ ! -f experiment/output/pilot_all_items.csv ]]; then
+        cp experiment/output/all_items.csv experiment/output/pilot_all_items.csv
+        echo "saved the pilot items to experiment/output/pilot_all_items.csv"
+    fi
+    if [[ ! -d experiment/output/cells && "${RESCORE_PILOT:-0}" != "1" ]]; then
+        # Fresh clone: cells/ is not committed. Recreate it from all_items.csv so pilot cells are not rescored.
+        source experiment/rocket/env.sh
+        python experiment/run.py --restore_cells
+    elif [[ "${RESCORE_PILOT:-0}" == "1" ]]; then
+        echo "RESCORE_PILOT=1: pilot cells are not restored, so the pilot models are scored again on Rocket"
+    fi
 fi
 echo "${n_models} models x ${n_langs} languages = ${n} array tasks; OUTPUT_DIR=${OUTPUT_DIR} RUN_ARGS='${RUN_ARGS:-}'"
 

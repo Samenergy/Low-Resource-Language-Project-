@@ -23,7 +23,8 @@ def read(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--new", type=Path, required=True, help="Output folder of the new run (its cells/ are read).")
-    p.add_argument("--pilot", type=Path, default=HERE / "output" / "all_items.csv")
+    default = HERE / "output" / "pilot_all_items.csv"  # saved by submit.sh before the full run
+    p.add_argument("--pilot", type=Path, default=default if default.exists() else HERE / "output" / "all_items.csv")
     args = p.parse_args()
     new = pd.concat([read(f) for f in sorted((args.new / "cells").glob("*.csv"))])
     both = read(args.pilot).merge(new, on=KEY, suffixes=("_pilot", "_new"))

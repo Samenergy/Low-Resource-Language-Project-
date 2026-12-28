@@ -1,15 +1,15 @@
 #!/bin/bash
 # One array task = one model x one language (all three tasks). Submit with submit.sh, not directly.
 #
-# Rocket settings (account, partition and GPU as in the team's apertus_smoke.sbatch). Set --time from
-# the 20-item test: seconds per item x 1207 x 1.5.
+# Rocket settings (account, partition and GPU as in the team's apertus_smoke.sbatch). --time from the
+# 20-item test (2026-12-28): slowest model SmolLM3 0.76 s/item x 1207 items = 15 min; 1 h leaves 4x margin.
 #SBATCH --account=ealloc_ati-1-tran
 #SBATCH --job-name=conf-score
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:a100-80g:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=04:00:00
+#SBATCH --time=01:00:00
 #SBATCH --output=experiment/rocket/logs/%x_%A_%a.out
 set -euo pipefail
 
