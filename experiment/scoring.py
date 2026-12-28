@@ -1,5 +1,6 @@
 """Load a chat model and score one item: an initial answer and five confidence scores for it."""
 
+import datetime
 import math
 import re
 
@@ -33,6 +34,32 @@ VERBAL = PROPOSED + (
     "Respond with a single number and nothing else.\n"
     "Answer:"
 )
+
+# Some chat templates write the current date into the prompt (Llama 3.2 "Today Date: 28 Dec 2026", Apertus
+# "Current date: 2026-12-28", SmolLM3 "Today Date: 28 December 2026"). chat_prompt replaces it with this
+# fixed date, in the same format, so a prompt does not depend on the day it is scored.
+FIXED_DATE = datetime.date(2026, 1, 1)
+
+
+def date_strings(day):
+    """The ways a template may write `day`, as a list in a fixed order of formats (zero-padded and unpadded
+    day of month), so the same position is the same format for any two days."""
+    forms = []
+    for d in (f"{day.day:02d}", str(day.day)):
+        forms += [f"{d} {day:%B %Y}", f"{day:%B} {d}, {day:%Y}", f"{d} {day:%b %Y}", f"{day:%b} {d}, {day:%Y}"]
+    return forms + [f"{day:%Y-%m-%d}", f"{day:%d/%m/%Y}", f"{day:%m/%d/%Y}", f"{day:%d.%m.%Y}"]
+
+
+def freeze_dates(prompt, days):
+    """Replace every form of each date in `days` with the same form of FIXED_DATE (longest forms first)."""
+    replacements = {}
+    for day in days:
+        for form, fixed in zip(date_strings(day), date_strings(FIXED_DATE)):
+            replacements.setdefault(form, fixed)
+    for form in sorted(replacements, key=len, reverse=True):
+        prompt = prompt.replace(form, replacements[form])
+    return prompt
+
 
 # column -> (template, positive choice, negative choice)
 PTRUE_VERSIONS = {
@@ -78,9 +105,14 @@ def chat_prompt(tokenizer, message):
     enable_thinking=False turns off reasoning mode in templates that have one (SmolLM3, Qwen3), so the
     next token is the answer and not <think>. Templates without that variable ignore it, so pilot
     prompts are unchanged (preflight.py checks this for each model).
+
+    The current date some templates insert is replaced with FIXED_DATE (the date at the start and at the end
+    of the call, so a call that passes midnight is covered too).
     """
-    return tokenizer.apply_chat_template([{"role": "user", "content": message}],
-                                         tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    before = datetime.date.today()
+    prompt = tokenizer.apply_chat_template([{"role": "user", "content": message}],
+                                           tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    return freeze_dates(prompt, {before, datetime.date.today()})
 
 
 def encode(tokenizer, model, prompt):

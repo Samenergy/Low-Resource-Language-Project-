@@ -5,6 +5,7 @@ For every model id:
   2. every answer choice (A to G, True, False, 1, 0) is one token (as run.py requires);
   3. the ANSWER prompt does not end inside a reasoning block (<think> left open);
   4. enable_thinking=False changes nothing for the pilot models, so pilot prompts are reproduced;
+  4b. no prompt still contains today's date (scoring.FIXED_DATE replaces it);
   5. with --load: the model loads, scores 3 English Belebele items, and the answer-token mass is
      printed (it should be close to 1; run.py warns below 0.90).
 
@@ -15,11 +16,12 @@ Exit code 1 if any check fails.
 """
 
 import argparse
+import datetime
 import sys
 
 from transformers import AutoTokenizer
 
-from scoring import ANSWER, CHOICES, chat_prompt
+from scoring import ANSWER, CHOICES, FIXED_DATE, chat_prompt, date_strings, freeze_dates
 
 PILOT_MODELS = {"Qwen/Qwen2.5-3B-Instruct", "google/gemma-2-2b-it", "meta-llama/Llama-3.2-3B-Instruct"}
 
@@ -42,8 +44,15 @@ def check_tokenizer(model_id):
     if tail.rfind("<think>") > tail.rfind("</think>"):
         problems.append(f"{model_id}: the prompt ends inside an open <think> block; the next token is not the answer")
     plain = tok.apply_chat_template([{"role": "user", "content": message}], tokenize=False, add_generation_prompt=True)
+    today = datetime.date.today()
+    plain = freeze_dates(plain, {today})
     if model_id in PILOT_MODELS and plain != prompt:
         problems.append(f"{model_id}: enable_thinking=False changes the pilot prompt; pilot results would not reproduce")
+    left = [form for form in date_strings(today) if form in prompt]
+    if left:
+        problems.append(f"{model_id}: the prompt still contains today's date {left}")
+    if any(form in prompt for form in date_strings(FIXED_DATE)):
+        print(f"    (this template writes a date; it is fixed to {FIXED_DATE})")
     print(f"--- {model_id}: prompt ending as the model sees it:\n{prompt[-160:]!r}")
     if plain != prompt:
         print(f"    (enable_thinking=False changed this model's prompt; expected for reasoning models only)")

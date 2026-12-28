@@ -26,6 +26,10 @@ runs start, change it only with a dated note under "Changes", giving the reason.
    1 / number of options. Such cells stay in the main analysis and are dropped in a sensitivity check.
 10. **RQ3.** Spearman ρ between accuracy gap and d over language–model pairs, with a permutation
     p-value (10000 permutations), overall and per model.
+11. **Prompt date.** Llama 3.2, Apertus and SmolLM3 templates write the current date into the system
+    prompt; `scoring.chat_prompt` fixes it to 2026-01-01 (`FIXED_DATE`), so prompts do not depend on
+    the day of scoring. The pilot Llama cells were scored with their own run date; rescoring them on Rocket is
+    recommended (to confirm).
 
 ## Open decisions (team to settle before Part 2 runs)
 
