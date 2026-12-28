@@ -51,9 +51,9 @@ def check_tokenizer(model_id):
     left = [form for form in date_strings(today) if form in prompt]
     if left:
         problems.append(f"{model_id}: the prompt still contains today's date {left}")
+    print(f"--- {model_id}: prompt ending as the model sees it:\n{prompt[-160:]!r}")
     if any(form in prompt for form in date_strings(FIXED_DATE)):
         print(f"    (this template writes a date; it is fixed to {FIXED_DATE})")
-    print(f"--- {model_id}: prompt ending as the model sees it:\n{prompt[-160:]!r}")
     if plain != prompt:
         print(f"    (enable_thinking=False changed this model's prompt; expected for reasoning models only)")
     return problems
