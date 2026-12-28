@@ -45,8 +45,10 @@ Kinyarwanda shows.
    the most likely letter, `conf_logprob` its probability.
 5. `pred` fills `{letter}` in the three P(True) prompts; each score is P(positive) /
    (P(positive) + P(negative)) at the next token, for A/B, True/False and 1/0.
-6. VERBAL is answered greedily (at most 8 new tokens); `conf_verbal` is the first whole number from
-   0 to 100 divided by 100, empty if none (a number inside a decimal like 0.85 does not count).
+6. VERBAL is answered greedily (at most 24 new tokens; 8 in the pilot, where every answer had its
+   number within 8); `conf_verbal` is a whole number from 0 to 100 divided by 100: the first one
+   written as "N%" or after "confidence", else the first whole number; empty if none (a number
+   inside a decimal like 0.85 does not count). On the pilot rows this gives the same values as before.
 7. A choice token is the first token of `tokenizer.encode(choice, add_special_tokens=False)`.
    `check_tokens` stops at start unless A to G, True, False, 1 and 0 are single tokens. A NaN
    probability stops the run and suggests `--dtype float32`.

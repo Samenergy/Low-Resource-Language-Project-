@@ -71,7 +71,16 @@ PTRUE_VERSIONS = {
 CHOICES = list("ABCDEFG") + ["True", "False", "1", "0"]
 
 # A number inside a decimal such as "0.85" does not count, so it is not read as 0.
-FIRST_INT = re.compile(r"(?<![\d.])\d+(?!\.\d)(?!\d)")
+INT = r"(?<![\d.])(\d+)(?!\.\d)(?!\d)"
+FIRST_INT = re.compile(INT)
+# A confidence the model labels itself wins over the first number, which may come from the item
+# ("B (The 1990s) ... 80% confident"): "80%" or "Confidence: 80". Bare answers ("100") are unaffected.
+LABELLED_INT = [re.compile(INT + r"\s*%"), re.compile(r"confiden\w*\W{0,3}" + INT, re.IGNORECASE)]
+
+# New tokens for the VERBAL answer. Greedy decoding gives the same first tokens for any limit, so a
+# pilot answer (all had their number within 8 tokens) is unchanged; models that start with words
+# (Apertus: "The proposed answer is correct. I am ...") need more room.
+VERBAL_MAX_NEW_TOKENS = 24
 
 
 def load_model(model_id, dtype):
@@ -142,9 +151,14 @@ def generate(tokenizer, model, prompt, max_new_tokens=8):
 
 
 def parse_verbal(text):
-    """First whole number from 0 to 100 divided by 100, or NaN if there is none."""
-    match = FIRST_INT.search(text)
-    return int(match.group()) / 100 if match and int(match.group()) <= 100 else float("nan")
+    """A whole number from 0 to 100 divided by 100, or NaN if there is none: the first one written as
+    "N%" or after "confidence", else the first whole number."""
+    for pattern in LABELLED_INT + [FIRST_INT]:
+        match = pattern.search(text)
+        if match:
+            value = int(match.group(1))
+            return value / 100 if value <= 100 else float("nan")
+    return float("nan")
 
 
 def score_item(tokenizer, model, item):
@@ -160,7 +174,8 @@ def score_item(tokenizer, model, item):
         p, mass = next_token_probs(tokenizer, model, prompt, [positive, negative])
         scores[column] = p[positive] / (p[positive] + p[negative])
         scores["mass_" + column[len("conf_"):]] = mass
-    scores["verbal_raw"] = generate(tokenizer, model, chat_prompt(tokenizer, VERBAL.format(item=text, letter=pred)))
+    scores["verbal_raw"] = generate(tokenizer, model, chat_prompt(tokenizer, VERBAL.format(item=text, letter=pred)),
+                                    max_new_tokens=VERBAL_MAX_NEW_TOKENS)
     scores["conf_verbal"] = parse_verbal(scores["verbal_raw"])
     scores["option_probs"] = option_probs
     return scores

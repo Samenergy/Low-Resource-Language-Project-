@@ -30,6 +30,9 @@ runs start, change it only with a dated note under "Changes", giving the reason.
     prompt; `scoring.chat_prompt` fixes it to 2026-01-01 (`FIXED_DATE`), so prompts do not depend on
     the day of scoring. The pilot Llama cells were scored with their own run date; rescoring them on Rocket is
     recommended (to confirm).
+12. **Verbalized parsing.** At most 24 new tokens; the number is the first "N%" or number after
+    "confidence", else the first whole number from 0 to 100. Identical to the pilot parser on all 18105
+    pilot rows. A model whose verbal answers parse for under 90% of items in a cell is reported as such.
 
 ## Open decisions (team to settle before Part 2 runs)
 

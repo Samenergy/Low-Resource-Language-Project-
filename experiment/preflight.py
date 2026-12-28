@@ -59,6 +59,23 @@ def check_tokenizer(model_id):
     return problems
 
 
+def show_low_mass(tokenizer, model, item, s, threshold=0.95):
+    """For each prompt whose answer-token mass is below `threshold`, print its 5 most likely next tokens."""
+    import torch
+    from scoring import ANSWER, PTRUE_VERSIONS, encode
+    prompts = {"mass_answer": ANSWER.format(item=item["item_text"])}
+    prompts |= {"mass_" + col[len("conf_"):]: template.format(item=item["item_text"], letter=s["pred"])
+                for col, (template, _, _) in PTRUE_VERSIONS.items()}
+    for col, message in prompts.items():
+        if s[col] >= threshold:
+            continue
+        with torch.no_grad():
+            logits = model(**encode(tokenizer, model, chat_prompt(tokenizer, message))).logits[0, -1].float()
+        top = torch.softmax(logits, dim=-1).topk(5)
+        tokens = ", ".join(f"{tokenizer.decode([i])!r} {p:.3f}" for p, i in zip(top.values.tolist(), top.indices.tolist()))
+        print(f"      {col} {s[col]:.3f}; top next tokens: {tokens}")
+
+
 def check_scoring(model_id, dtype):
     """Check 5: load the model and score 3 English Belebele items."""
     from data import load_items, select_keys
@@ -68,9 +85,10 @@ def check_scoring(model_id, dtype):
     items = load_items("mc", "eng", select_keys("mc", 3))
     for item in items:
         s = score_item(tokenizer, model, item)
-        print(f"    gold {item['gold']} pred {s['pred']} conf {s['conf_logprob']:.3f} verbal {s['verbal_raw']!r} | "
-              f"mass answer {s['mass_answer']:.3f} ptrue {s['mass_ptrue']:.3f} "
+        print(f"    gold {item['gold']} pred {s['pred']} conf {s['conf_logprob']:.3f} verbal {s['verbal_raw']!r} "
+              f"-> {s['conf_verbal']} | mass answer {s['mass_answer']:.3f} ptrue {s['mass_ptrue']:.3f} "
               f"tf {s['mass_ptrue_tf']:.3f} 01 {s['mass_ptrue_01']:.3f}")
+        show_low_mass(tokenizer, model, item, s)
     del model
     return []
 
