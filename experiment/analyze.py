@@ -34,7 +34,9 @@ CELL = ["model", "task", "language"]
 def parse_args():
     here = Path(__file__).parent
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--input", type=Path, default=here / "output" / "all_items.csv")
+    # Default: the pilot (Mac run), which the top-level analysis/ folder holds. The full Rocket run is
+    # output/all_items.csv, analysed per target into analysis/<target>/ by analyze_all.py.
+    p.add_argument("--input", type=Path, default=here / "output" / "pilot_all_items.csv")
     p.add_argument("--outdir", type=Path, default=here / "analysis")
     p.add_argument("--ptrue", default="conf_ptrue_01", help="P(True) column used as a main method.")
     p.add_argument("--n_boot", type=int, default=1000)

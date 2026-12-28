@@ -33,7 +33,9 @@ PROXIES = SOURCES + ["uniform", "weighted_languages", "weighted_pairs"]
 def parse_args():
     here = Path(__file__).parent
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--input", type=Path, default=here / "output" / "all_items.csv")
+    # Default: the pilot (Mac run), which the top-level analysis/ folder holds. The full Rocket run is
+    # output/all_items.csv, analysed per target into analysis/<target>/ by analyze_all.py.
+    p.add_argument("--input", type=Path, default=here / "output" / "pilot_all_items.csv")
     p.add_argument("--analysis", type=Path, default=here / "analysis", help="Committed analyze.py outputs.")
     p.add_argument("--outdir", type=Path, default=here / "analysis" / "robustness")
     p.add_argument("--n_splits", type=int, default=200, help="Random half splits for held-out weights.")
