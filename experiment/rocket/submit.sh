@@ -5,6 +5,8 @@
 #   bash experiment/rocket/submit.sh                                                                # full run
 #   RESCORE_PILOT=1 bash experiment/rocket/submit.sh       # full run that also rescores the pilot models
 #     (recommended: the 20-item test showed 1-4% of answers differ between the pilot hardware and Rocket)
+#   GPU=h200-141g bash experiment/rocket/submit.sh         # another GPU type (default a100-80g, as in Part 1)
+#     (sinfo -p gpu shows the types and which nodes are idle; the GPU of each task is in its log)
 # A test with --num_samples must use its own OUTPUT_DIR: in experiment/output its rebuild would replace the
 # full all_items.csv with 20-item cells.
 # Saved cells are skipped, so resubmitting resumes after a failure or time-out.
@@ -15,6 +17,7 @@ n_models=$(grep -v '^\s*#' experiment/rocket/models.txt | sed 's/#.*//; /^\s*$/d
 n_langs=$(grep -v '^\s*#' experiment/rocket/languages.txt | sed 's/#.*//; /^\s*$/d' | wc -l)
 n=$((n_models * n_langs))
 OUTPUT_DIR="${OUTPUT_DIR:-experiment/output}"
+GPU="${GPU:-a100-80g}"
 if [[ "${RUN_ARGS:-}" == *num_samples* && "${OUTPUT_DIR}" == "experiment/output" ]]; then
     echo "RUN_ARGS has --num_samples: set OUTPUT_DIR to a test folder (e.g. experiment/output_test)."; exit 1
 fi
@@ -32,10 +35,10 @@ if [[ "${OUTPUT_DIR}" == "experiment/output" ]]; then
         echo "RESCORE_PILOT=1: pilot cells are not restored, so the pilot models are scored again on Rocket"
     fi
 fi
-echo "${n_models} models x ${n_langs} languages = ${n} array tasks; OUTPUT_DIR=${OUTPUT_DIR} RUN_ARGS='${RUN_ARGS:-}'"
+echo "${n_models} models x ${n_langs} languages = ${n} array tasks on gpu:${GPU}; OUTPUT_DIR=${OUTPUT_DIR} RUN_ARGS='${RUN_ARGS:-}'"
 
 # %8: at most 8 tasks run at once; change it to suit the queue and the team's GPU quota.
-array_id=$(sbatch --parsable --array=0-$((n - 1))%8 --export=ALL,RUN_ARGS="${RUN_ARGS:-}",OUTPUT_DIR="${OUTPUT_DIR}" \
+array_id=$(sbatch --parsable --gres=gpu:${GPU}:1 --array=0-$((n - 1))%8 --export=ALL,RUN_ARGS="${RUN_ARGS:-}",OUTPUT_DIR="${OUTPUT_DIR}" \
     experiment/rocket/score_cell.sbatch)
 rebuild_id=$(sbatch --parsable --dependency=afterany:${array_id} --export=ALL,OUTPUT_DIR="${OUTPUT_DIR}" \
     experiment/rocket/rebuild.sbatch)
