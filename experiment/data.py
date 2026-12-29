@@ -1,6 +1,7 @@
 """Items of Belebele (mc), SIB-200 (topic) and Global PIQA (piqa), aligned across languages by key."""
 
 import functools
+import re
 import random
 
 from datasets import load_dataset
@@ -74,14 +75,20 @@ def is_available(task, lang):
         return False
 
 
+PIQA_KEY = re.compile(r"^(parallel_ex\d+)_")
+
+
 def row_key(task, row):
-    """Item key of a dataset row. Global PIQA ids end in the language
-    (parallel_ex000000_eng_latn), so the suffix is dropped."""
+    """Item key of a dataset row. Global PIQA ids end in the language, in two or three parts
+    (parallel_ex000000_eng_latn, parallel_ex000000_fra_latn_fran), so only the parallel_exNNNNNN part is kept."""
     if task == "mc":
         return f"{row['link']}#{row['question_number']}"
     if task == "topic":
         return str(row["index_id"])
-    return row["example_id"].rsplit("_", 2)[0]
+    match = PIQA_KEY.match(row["example_id"])
+    if not match:
+        raise ValueError(f"unexpected Global PIQA example_id {row['example_id']!r}")
+    return match.group(1)
 
 
 def rows_by_key(task, lang):
