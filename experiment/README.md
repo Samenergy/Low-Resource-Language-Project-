@@ -37,6 +37,11 @@ Data and results (all committed):
 | `output/all_items.csv`: full run, Rocket A100; the three pilot models plus Apertus 8B and SmolLM3 3B; the pilot languages plus lin yor zul | 48280 | `analysis/<target>/` for kin lin yor zul (same files, plus `robustness/`), `analysis/SUMMARY.md`, `analysis/summary_by_target.csv` |
 | `output/pilot_check/`: the full run's 45 pilot cells, analysed like the pilot | 18105 | `output/pilot_check/analysis/` |
 
+Next run (prepared 2026-12-29, not run yet): 15 proxies (`data.PROXIES`: the 4 above plus xho ibo hau amh
+bam plt fra rus hin tur fin) and a sixth model, Olmo Hybrid 7B (`allenai/Olmo-Hybrid-Instruct-DPO-7B`).
+It adds rows to `output/all_items.csv`; `rocket/analyze.sbatch` writes its analysis to `analysis/proxies15/`
+so the 4-proxy results above stay as they are.
+
 `output/cells/` (one file per cell) is not committed. `analyze.py` and `robustness.py` read the pilot
 by default; `analyze_all.py` reads the full run.
 

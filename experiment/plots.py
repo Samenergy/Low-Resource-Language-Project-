@@ -11,7 +11,10 @@ MARKERS = ["o", "s", "^"]
 BAND = "0.88"  # grey of the noise-floor band
 FIG1_METHODS = ["Answer-letter probability", "P(True)", "Verbalized confidence"]  # in the order of methods
 LANGUAGE_NAMES = {"eng": "English", "est": "Estonian", "azj": "North Azerbaijani", "swa": "Swahili",
-                  "kin": "Kinyarwanda", "lin": "Lingala", "yor": "Yoruba", "zul": "Zulu"}
+                  "kin": "Kinyarwanda", "lin": "Lingala", "yor": "Yoruba", "zul": "Zulu",
+                  "xho": "Xhosa", "ibo": "Igbo", "hau": "Hausa", "amh": "Amharic", "bam": "Bambara",
+                  "plt": "Malagasy", "fra": "French", "rus": "Russian", "hin": "Hindi", "tur": "Turkish",
+                  "fin": "Finnish"}
 
 
 # Display name of a language code (the code itself if it is not in LANGUAGE_NAMES).
@@ -49,7 +52,9 @@ def panel_label(ax, letter):
 
 # Figure 1 (RQ1, RQ2): AUROC per language (A); gap mismatch per source with interval and noise floor (B).
 def plot_fig1(auroc, methods, names, transfer, languages, target, path):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 3.0))
+    # with many proxies (15 in Part 2) the figure grows and the ranking labels shrink to one line
+    many = len(languages) > 7
+    fig, (left, right) = plt.subplots(1, 2, figsize=(WIDTH, 3.0 + (0.12 * (len(languages) - 7) if many else 0)))
     x = np.arange(len(languages))
     # the three methods sit side by side within a language so equal values do not hide each other
     for i, (m, color, marker, label) in enumerate(zip(methods, COLORS, MARKERS, FIG1_METHODS)):
@@ -58,7 +63,7 @@ def plot_fig1(auroc, methods, names, transfer, languages, target, path):
     left.set_ylabel("Error detection AUROC\n(higher is better)")
     left.set_ylim(0.4, 1.0)  # room for the legend above the points
     left.set_xticks(x, [language_name(lang) + (" (target)" if lang == target else "") for lang in languages],
-                    fontsize=7, rotation=35, ha="right",
+                    fontsize=6.5 if many else 7, rotation=65 if many else 35, ha="right",
                     rotation_mode="anchor")
     left.set_xlim(-0.5, len(languages) - 0.5)
     left.get_xticklabels()[languages.index(target)].set_fontweight("bold")
@@ -81,14 +86,16 @@ def plot_fig1(auroc, methods, names, transfer, languages, target, path):
                    fmt="o", color="black", markersize=4.5, linewidth=1, capsize=2)
     # next to each source: in what share of resamples its three gap signs match kin, so the methods rank the same
     for i, r in src.iterrows():
-        right.text(r["ci_high"] + 0.006, i, f"same ranking in {r['p_green']:.0%}\nof resamples", va="center", fontsize=6.5)
+        label = f"{r['p_green']:.0%}" if many else f"same ranking in {r['p_green']:.0%}\nof resamples"
+        right.text(r["ci_high"] + 0.004, i, label, va="center", fontsize=6.5)
     right.text(noise_floor(transfer) / 2, len(src) - 1.5, "noise floor", ha="center", va="center", rotation=90,
                fontsize=6, color="0.3")
     right.set_yticks(y, [language_name(lang) for lang in src["language"]], fontsize=7)
     right.set_ylim(-0.6, len(src) - 0.1)
-    right.set_xlim(0, src["ci_high"].max() + 0.085)
+    right.set_xlim(0, src["ci_high"].max() + (0.03 if many else 0.085))
     right.set_xlabel(f"Gap mismatch with {language_name(target)}\n(smaller is better)")
-    right.set_title("Gap mismatch per proxy,\n95% bootstrap interval\n", loc="left")
+    right.set_title("Gap mismatch per proxy,\n95% bootstrap interval\n" + ("(%: same ranking)" if many else ""),
+                    loc="left")
     panel_label(right, "B")
     save_figure(fig, path)
 

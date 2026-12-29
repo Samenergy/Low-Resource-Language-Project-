@@ -136,7 +136,7 @@ def write_markdown(summary, path):
                          f"{f(r['rq2_best_other_d'])}; main analysis {f(r['rq2_related_best_main'])}, with every "
                          f"model left out {f(r['rq2_related_best_all_lomo'])}"
                          + ("; the difference is below the noise floor)" if gap < r["noise_floor"] else ")"))
-        p_txt = "< 0.0001" if r["rq3_p"] == 0 else f"= {f(r['rq3_p'])}"  # 10000 permutations, none as extreme
+        p_txt = "< 0.001" if r["rq3_p"] < 0.001 else f"= {f(r['rq3_p'])}"  # 10000 permutations
         lines.append(f"- RQ3 accuracy gap vs d: rho = {f(r['rq3_rho'])}, p {p_txt}; positive for "
                      f"{r['rq3_models_positive']} of {r['rq3_models']} models")
         lines.append(f"- RQ4 weighting beats uniform (held-out weights): **{f(r['rq4_weighting_beats_uniform_holds'])}** "

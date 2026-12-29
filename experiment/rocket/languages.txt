@@ -13,4 +13,15 @@ lin
 yor
 zul
 
-# Part 2 proxies: add here
+# Part 2 proxies (11 more; see data.py)
+xho
+ibo
+hau
+amh
+bam
+plt
+fra
+rus
+hin
+tur
+fin

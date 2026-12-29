@@ -21,8 +21,23 @@ LANGUAGE_CONFIGS = {
     "lin": ("lin_Latn", "lin_latn"),
     "yor": ("yor_Latn", "yor_latn"),
     "zul": ("zul_Latn", "zul_latn"),
-    # Part 2 proxies: add the team's 15 proxy languages here.
+    # Part 2 proxies (11 more, 15 in all). Global PIQA codes from its dataset card (2026-12-29); it has
+    # no Kirundi, Shona or Luganda. Belebele/SIB-200 codes are FLORES-200; prepare.sh checks all of them.
+    "xho": ("xho_Latn", "xho_latn"),       # Xhosa, related to Zulu
+    "ibo": ("ibo_Latn", "ibo_latn"),       # Igbo, related to Yoruba (Volta-Niger)
+    "hau": ("hau_Latn", "hau_latn"),       # Hausa
+    "amh": ("amh_Ethi", "amh_ethi"),       # Amharic
+    "bam": ("bam_Latn", "bam_latn"),       # Bambara
+    "plt": ("plt_Latn", "plt_latn"),       # Plateau Malagasy
+    "fra": ("fra_Latn", "fra_latn_fran"),  # French (France variety in Global PIQA)
+    "rus": ("rus_Cyrl", "rus_cyrl"),       # Russian
+    "hin": ("hin_Deva", "hin_deva"),       # Hindi
+    "tur": ("tur_Latn", "tur_latn"),       # Turkish, related to North Azerbaijani
+    "fin": ("fin_Latn", "fin_latn"),       # Finnish, related to Estonian
 }
+
+PROXIES = ["eng", "est", "azj", "swa", "xho", "ibo", "hau", "amh", "bam", "plt", "fra", "rus", "hin", "tur", "fin"]
+TARGETS = ["kin", "lin", "yor", "zul"]
 
 LANGUAGES = list(LANGUAGE_CONFIGS)
 

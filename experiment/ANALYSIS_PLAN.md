@@ -49,4 +49,11 @@ runs start, change it only with a dated note under "Changes", giving the reason.
 
 ## Changes
 
-(none yet)
+- 2026-12-28: full run with the 4 pilot proxies (eng est azj swa), 4 targets, 5 models; all models
+  rescored on Rocket (item 11). Results in `analysis/<target>/` and `analysis/SUMMARY.md`.
+- 2026-12-29: proxies extended to the 15 promised in the intermediate report: the 4 pilot proxies plus
+  Xhosa, Igbo, Hausa, Amharic, Bambara, Malagasy, French, Russian, Hindi, Turkish, Finnish
+  (`data.PROXIES`). Kirundi, Shona and Luganda were planned but Global PIQA has no data for them.
+  Olmo Hybrid 7B (`allenai/Olmo-Hybrid-Instruct-DPO-7B`) added as the sixth model. RQ2 related proxy:
+  kin=swa, lin=swa, yor=ibo, zul=xho (Xhosa is also Bantu, so for kin and lin Swahili is one of two
+  Bantu proxies; to confirm). The 4-proxy results stay as reported, labelled as such.
