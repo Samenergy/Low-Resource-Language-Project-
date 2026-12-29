@@ -18,5 +18,9 @@ RELATED="${RELATED:-kin=swa lin=swa yor=ibo zul=xho}"
 SOURCES="${SOURCES:-eng est azj swa xho ibo hau amh bam plt fra rus hin tur fin}"
 # Own folder, so the 4-proxy results in experiment/analysis/<target>/ are kept.
 OUTDIR="${OUTDIR:-experiment/analysis/proxies15}"
-python experiment/status.py --not_available ${NOT_AVAILABLE:-} || echo "WARNING: some cells are missing or incomplete"
-python experiment/analyze_all.py --targets ${TARGETS} --sources ${SOURCES} --related ${RELATED} --outdir ${OUTDIR} ${ANALYZE_ARGS:-}
+# The scored items: the rebuild of submit.sh's OUTPUT_DIR (e.g. INPUT=experiment/output_h200/all_items.csv).
+INPUT="${INPUT:-experiment/output/all_items.csv}"
+echo "input ${INPUT} -> ${OUTDIR}"
+python experiment/status.py --output_dir "$(dirname "${INPUT}")" --not_available ${NOT_AVAILABLE:-} \
+    || echo "WARNING: some cells are missing or incomplete"
+python experiment/analyze_all.py --input "${INPUT}" --targets ${TARGETS} --sources ${SOURCES} --related ${RELATED} --outdir ${OUTDIR} ${ANALYZE_ARGS:-}
