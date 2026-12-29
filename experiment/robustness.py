@@ -181,7 +181,12 @@ def check_against_committed(full, analysis_dir):
 
 def heldout_weights(cells, order, n_splits, rng):
     """Per split: d of every proxy on the test half, with weights from the test half (in-sample, as the
-    pilot did) and from the dev half (held out)."""
+    pilot did) and from the dev half (held out).
+
+    Two "best single proxy" baselines: the oracle (the smallest d on the test half itself, which favours
+    single proxies more the more of them there are) and the held-out pick (the source with the smallest d
+    on the dev half, scored on the test half: what a user without target labels for the test items gets).
+    The held-out pick uses no random numbers, so the other results of this function are unchanged."""
     rows = []
     for i in range(n_splits):
         dev, test = {}, {}
@@ -190,17 +195,26 @@ def heldout_weights(cells, order, n_splits, rng):
             dev[task], test[task] = perm[: len(keys) // 2], perm[len(keys) // 2:]
         s_dev, s_test = cell_stats(cells, dev), cell_stats(cells, test)
         insample, heldout = evaluate(s_test), evaluate(s_test, weight_stats=s_dev)
+        on_dev = evaluate(s_dev)
+        pick = min(SOURCES, key=lambda s: on_dev[s]["d"])
         rows.append({"split": i} | {f"{k}": insample[k]["d"] for k in PROXIES}
-                    | {f"{k}_heldout": heldout[k]["d"] for k in ["weighted_languages", "weighted_pairs"]})
+                    | {f"{k}_heldout": heldout[k]["d"] for k in ["weighted_languages", "weighted_pairs"]}
+                    | {"best_single_heldout": insample[pick]["d"], "best_single_heldout_pick": pick})
     splits = pd.DataFrame(rows)
     singles = splits[SOURCES].min(axis=1)
+    picked = splits["best_single_heldout"]
+    picks = splits["best_single_heldout_pick"].value_counts(normalize=True)
     summary = []
-    for col in PROXIES + ["weighted_languages_heldout", "weighted_pairs_heldout"]:
+    for col in PROXIES + ["weighted_languages_heldout", "weighted_pairs_heldout", "best_single_heldout"]:
         v = splits[col]
+        averaged = col not in SOURCES and col != "best_single_heldout"
         summary.append({"proxy": col, "d_mean": v.mean(), "d_p2_5": v.quantile(0.025), "d_p97_5": v.quantile(0.975),
                         "share_below_uniform": np.nan if col == "uniform" else (v < splits["uniform"]).mean(),
                         "share_below_best_single": (v < singles).mean() if col not in SOURCES else np.nan,
-                        "share_below_english": np.nan if col == "eng" else (v < splits["eng"]).mean()})
+                        "share_below_best_single_heldout": (v < picked).mean() if averaged else np.nan,
+                        "share_below_english": np.nan if col == "eng" else (v < splits["eng"]).mean(),
+                        "picks": " ".join(f"{s}:{p:.2f}" for s, p in picks.items())
+                        if col == "best_single_heldout" else ""})
     return splits, pd.DataFrame(summary)
 
 

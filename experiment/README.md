@@ -19,8 +19,11 @@ targets (Kinyarwanda, Lingala, Yoruba, Zulu) and five models.
 - `metrics.py`: error AUROC, ECE, review budget, method gaps, gap mismatch (transfer), direction, weights.
 - `plots.py`: the three figures written by `analyze.py`.
 - `robustness.py`: checks of the pilot findings (held-out weights, leave one model out, model and item
-  bootstrap, task and near-chance subsets, RQ3 permutation test); writes `analysis/robustness/`.
-- `ANALYSIS_PLAN.md`: analysis choices fixed before Part 2 (draft).
+  bootstrap, task and near-chance subsets, RQ3 permutation test); writes `analysis/robustness/`. The
+  held-out check compares weighting with two single-proxy baselines: the best proxy on the test half
+  itself (an oracle) and the proxy picked on the other half (`best_single_heldout`, the fair one).
+- `ANALYSIS_PLAN.md`: analysis choices fixed before Part 2, with dated changes.
+- `PART2_RESULTS_DRAFT.md`: draft Part 2 results text for the report and slides.
 - `preflight.py`: checks each model's tokenizer, prompts and (with `--load`) answer-token mass before a run.
 - `status.py`: progress of a run from the saved cells: missing, incomplete, low answer-token mass.
 - `analyze_all.py`: `analyze.py` and `robustness.py` for every target, then RQ1-RQ4 per target in
@@ -37,10 +40,11 @@ Data and results (all committed):
 | `output/all_items.csv`: full run, Rocket A100; the three pilot models plus Apertus 8B and SmolLM3 3B; the pilot languages plus lin yor zul | 48280 | `analysis/<target>/` for kin lin yor zul (same files, plus `robustness/`), `analysis/SUMMARY.md`, `analysis/summary_by_target.csv` |
 | `output/pilot_check/`: the full run's 45 pilot cells, analysed like the pilot | 18105 | `output/pilot_check/analysis/` |
 
-Next run (prepared 2026-12-29, not run yet): 15 proxies (`data.PROXIES`: the 4 above plus xho ibo hau amh
-bam plt fra rus hin tur fin) and a sixth model, Olmo Hybrid 7B (`allenai/Olmo-Hybrid-Instruct-DPO-7B`).
-It adds rows to `output/all_items.csv`; `rocket/analyze.sbatch` writes its analysis to `analysis/proxies15/`
-so the 4-proxy results above stay as they are.
+| `output_h200/all_items.csv`: Part 2, Rocket H200; the five models above plus Olmo Hybrid 7B; 15 proxies (`data.PROXIES`: eng est azj swa xho ibo hau amh bam plt fra rus hin tur fin) and the 4 targets | 137598 | `analysis/h200_proxies15/` (main Part 2 result), `analysis/h200_proxies4/` (4 pilot proxies, 6 models), `analysis/h200_proxies4_no_olmo/` (4 proxies, the 5 models of the A100 run: hardware check) |
+
+All 114 Part 2 cells were scored on H200 GPUs, so proxies and targets come from one GPU type; the A100
+run above is kept as it was. Each results folder has the same layout (`<target>/`, `SUMMARY.md`,
+`summary_by_target.csv`).
 
 `output/cells/` (one file per cell) is not committed. `analyze.py` and `robustness.py` read the pilot
 by default; `analyze_all.py` reads the full run.
@@ -153,6 +157,9 @@ The full run is analysed with
 
 ```
 python experiment/analyze_all.py --targets kin lin yor zul --sources eng est azj swa --related kin=swa lin=swa yor=swa zul=swa
+python experiment/analyze_all.py --input experiment/output_h200/all_items.csv --outdir experiment/analysis/h200_proxies15 \
+    --targets kin lin yor zul --sources eng est azj swa xho ibo hau amh bam plt fra rus hin tur fin \
+    --related kin=swa lin=swa yor=ibo zul=xho        # Part 2
 ```
 
 which runs both scripts per target on `output/all_items.csv` into `analysis/<target>/` and writes
@@ -200,10 +207,25 @@ In its 20-item test, check that the mass values are close to 1 for every prompt.
   target (far below the noise floor of about 0.02), and azj or est leads when one model is left out;
   with the three pilot models azj is closest. English worst and weighting beating uniform hold in
   every leave-one-model-out run.
+- Part 2 (H200), answer-token mass: SmolLM3's 1/0 P(True) prompt is below 0.90 in 56 of its 57 cells,
+  as in the A100 run; Qwen2.5-3B mc azj is the only cell below 0.90 for the answer prompt. Olmo Hybrid 7B
+  is at or above 0.90 for both main prompts in every cell (below only for the unreported A/B wording, in 32
+  of 57 cells). Verbal answers parse for 96.4% (SmolLM3), 96.8% (Apertus) and 100% (the others) of items.
+- GPU type: the same 5 models on the same 20-item cells gave a different answer on 1.5 to 3.5% of
+  items on H200 vs A100, about as much as Mac vs A100. With the full data (4 proxies, 5 models), d per
+  proxy moves by at most 0.009 and every RQ verdict and the closest proxy (swa) stay the same
+  (`analysis/h200_proxies4_no_olmo/` vs `analysis/<target>/`). Part 2 therefore uses one GPU type for all cells.
+- Olmo Hybrid 7B runs without the `flash-linear-attention` and `causal-conv1d` packages; transformers
+  then uses its PyTorch reference code for the linear-attention layers (warned as "much slower"). On
+  the H200 it still took at most 0.56 s per item.
 - The bootstrap in `analyze.py` resamples items, not models, so its intervals and the noise floor
   leave out variation between models; `robustness.py` resamples both.
 - The accuracy weights in RQ4 (`rq4.csv`) are set from target test-set accuracy; `robustness.py`
   reports held-out weights, which `SUMMARY.md` uses.
+- RQ4's "best single proxy" in `share_below_best_single` is the smallest d on the test half itself,
+  an oracle; with 15 proxies weighting beats it in only 16-37% of splits. Against the proxy picked on
+  the other half (`best_single_heldout`, added 2026-12-29 after the Part 2 results), weighting wins in
+  88, 66, 46 and 85% of splits (kin, lin, yor, zul) and in 84-100% with the 4 pilot proxies.
 - The pilot's Estonian Belebele results used different items: `est_Latn` is stored in a different
   row order, and the pilot picked rows by position after a shuffle (12 of 50 gold letters matched
   English; `docs/pilot-baseline-2026-12-07.md`). This folder matches items by key instead.
@@ -219,4 +241,6 @@ ran on a Mac mini M4 (MPS). `analyze.py` reproduces the committed `analysis/` ta
 Full run (2026-12-28): Rocket, one NVIDIA A100 80 GB per task, torch 2.16.0+cu132, transformers 5.27.0,
 bfloat16; 5 models x 8 languages x 1207 items = 48280 rows, 0.14 to 0.76 s per item. `robustness.py`
 on `output/all_items.csv` reproduces `analysis/kin/` exactly.
+Part 2 (2026-12-29): Rocket, one NVIDIA H200 141 GB per task, same software; 6 models x 19 languages
+x 1207 items = 137598 rows (`GPU=h200-141g` in `rocket/submit.sh`).
 Not tested: CPU, `--dtype float32`.

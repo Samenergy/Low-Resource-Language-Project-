@@ -11,6 +11,7 @@ Sources: eng amh azj bam est fin fra hau hin ibo plt rus swa tur xho. Noise floo
 - RQ2 related swa closest: **no** (d = 0.034 vs best other xho 0.008; main analysis no, with every model left out no)
 - RQ3 accuracy gap vs d: rho = 0.705, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.010 vs 0.040; below the best single proxy in 0.365 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.021 vs weighted 0.010; weighting below it in 0.880 of splits; picks hau:0.28 xho:0.28 ibo:0.18 bam:0.10 amh:0.09 plt:0.05 azj:0.01 est:0.01
 
 ## lin
 
@@ -20,6 +21,7 @@ Sources: eng amh azj bam est fin fra hau hin ibo plt rus swa tur xho. Noise floo
 - RQ2 related swa closest: **no** (d = 0.034 vs best other ibo 0.004; main analysis no, with every model left out no)
 - RQ3 accuracy gap vs d: rho = 0.734, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.013 vs 0.041; below the best single proxy in 0.205 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.018 vs weighted 0.013; weighting below it in 0.655 of splits; picks ibo:0.32 xho:0.23 bam:0.23 hau:0.10 plt:0.06 amh:0.04 swa:0.01 azj:0.01
 
 ## yor
 
@@ -29,6 +31,7 @@ Sources: eng amh azj bam est fin fra hau hin ibo plt rus swa tur xho. Noise floo
 - RQ2 related ibo closest: **no** (d = 0.005 vs best other bam 0.007; main analysis yes, with every model left out no; the difference is below the noise floor)
 - RQ3 accuracy gap vs d: rho = 0.743, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.015 vs 0.046; below the best single proxy in 0.155 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.016 vs weighted 0.015; weighting below it in 0.460 of splits; picks ibo:0.39 xho:0.27 bam:0.25 hau:0.04 amh:0.03 plt:0.01 azj:0.01 swa:0.01
 
 ## zul
 
@@ -38,3 +41,4 @@ Sources: eng amh azj bam est fin fra hau hin ibo plt rus swa tur xho. Noise floo
 - RQ2 related xho closest: **no** (d = 0.022 vs best other amh 0.009; main analysis no, with every model left out no; the difference is below the noise floor)
 - RQ3 accuracy gap vs d: rho = 0.606, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.014 vs 0.027; below the best single proxy in 0.185 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.025 vs weighted 0.014; weighting below it in 0.850 of splits; picks amh:0.24 plt:0.23 ibo:0.16 swa:0.10 azj:0.09 est:0.06 hau:0.05 xho:0.04 bam:0.04

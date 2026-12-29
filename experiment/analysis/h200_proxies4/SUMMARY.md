@@ -11,6 +11,7 @@ Sources: eng azj est swa. Noise floor 0.018; best single proxy azj (d = 0.031); 
 - RQ2 related swa closest: **no** (d = 0.034 vs best other azj 0.031; main analysis no, with every model left out no; the difference is below the noise floor)
 - RQ3 accuracy gap vs d: rho = 0.763, p < 0.001; positive for 5 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.017 vs 0.049; below the best single proxy in 0.895 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.039 vs weighted 0.017; weighting below it in 0.995 of splits; picks azj:0.41 swa:0.35 est:0.24
 
 ## lin
 
@@ -20,6 +21,7 @@ Sources: eng azj est swa. Noise floor 0.019; best single proxy azj (d = 0.030); 
 - RQ2 related swa closest: **no** (d = 0.034 vs best other azj 0.030; main analysis no, with every model left out no; the difference is below the noise floor)
 - RQ3 accuracy gap vs d: rho = 0.843, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.017 vs 0.050; below the best single proxy in 0.950 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.040 vs weighted 0.017; weighting below it in 0.990 of splits; picks swa:0.45 azj:0.41 est:0.14
 
 ## yor
 
@@ -28,6 +30,7 @@ Sources: eng azj est swa. Noise floor 0.019; best single proxy azj (d = 0.034); 
 - RQ1 English worst: **yes** (d = 0.102; worst in 0.985 of model-and-item resamples)
 - RQ3 accuracy gap vs d: rho = 0.850, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.020 vs 0.054; below the best single proxy in 0.965 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.044 vs weighted 0.020; weighting below it in 0.990 of splits; picks azj:0.44 swa:0.42 est:0.14
 
 ## zul
 
@@ -36,3 +39,4 @@ Sources: eng azj est swa. Noise floor 0.017; best single proxy azj (d = 0.016); 
 - RQ1 English worst: **yes** (d = 0.084; worst in 0.984 of model-and-item resamples)
 - RQ3 accuracy gap vs d: rho = 0.773, p < 0.001; positive for 6 of 6 models
 - RQ4 weighting beats uniform (held-out weights): **yes** (half-data d 0.012 vs 0.035; below the best single proxy in 0.680 of splits)
+- RQ4 fair baseline (single proxy picked on the other half): d 0.025 vs weighted 0.012; weighting below it in 0.840 of splits; picks azj:0.41 swa:0.40 est:0.18

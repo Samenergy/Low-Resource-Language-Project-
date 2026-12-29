@@ -1,4 +1,4 @@
-# Analysis plan for Part 2 (DRAFT: confirm before any Part 2 model run)
+# Analysis plan for Part 2
 
 Written 2026-12-28, before Part 2 data exists. Everything below is fixed from the pilot. Once Part 2
 runs start, change it only with a dated note under "Changes", giving the reason.
@@ -30,7 +30,8 @@ runs start, change it only with a dated note under "Changes", giving the reason.
     prompt; `scoring.chat_prompt` fixes it to 2026-01-01 (`FIXED_DATE`), so prompts do not depend on
     the day of scoring. The pilot Llama cells were scored with their own run date. All pilot models are
     rescored on Rocket (`RESCORE_PILOT=1`): the 20-item test showed 1-4% of answers differ between the
-    pilot hardware and Rocket, so all cells come from one GPU type and software stack (to confirm).
+    pilot hardware and Rocket, so all cells come from one GPU type and software stack. Part 2 (15
+    proxies) is scored on H200 GPUs for every cell; see Changes.
 12. **Verbalized parsing.** At most 24 new tokens; the number is the first "N%" or number after
     "confidence", else the first whole number from 0 to 100. Identical to the pilot parser on all 18105
     pilot rows. A model whose verbal answers parse for under 90% of items in a cell is reported as such.
@@ -57,3 +58,14 @@ runs start, change it only with a dated note under "Changes", giving the reason.
   Olmo Hybrid 7B (`allenai/Olmo-Hybrid-Instruct-DPO-7B`) added as the sixth model. RQ2 related proxy:
   kin=swa, lin=swa, yor=ibo, zul=xho (Xhosa is also Bantu, so for kin and lin Swahili is one of two
   Bantu proxies; to confirm). The 4-proxy results stay as reported, labelled as such.
+- 2026-12-29: Part 2 scored on H200 GPUs (6 models x 19 languages, `output_h200/all_items.csv`),
+  because the single A100 80 GB node was fully booked. The 20-item test showed H200 vs A100 answers
+  differ on 1.5-3.5% of items, so every Part 2 cell, targets included, was scored on H200 rather than
+  mixing GPU types. Hardware check: the A100 setup (4 proxies, 5 models) rerun on the H200 data gives
+  the same verdicts, with d moving by at most 0.009 (`analysis/h200_proxies4_no_olmo/`).
+- 2026-12-29, added after seeing the Part 2 results: a second baseline for RQ4's held-out check. The
+  existing "best single proxy" is the smallest d on the test half itself, an oracle that gets harder to
+  beat the more proxies there are (15 in Part 2). The new baseline picks the single proxy with the
+  smallest d on the development half and scores it on the test half (`best_single_heldout`), the same
+  information the held-out weights get. Both are reported; the new one uses no random numbers, so all
+  earlier robustness results are unchanged.

@@ -102,6 +102,12 @@ def summarise_target(out, target, sources, related):
             "rq4_weighted_pairs_d_heldout_half": wp_held, "rq4_uniform_d_half": uni_half,
             "rq4_share_heldout_below_uniform": held.loc["weighted_pairs_heldout", "share_below_uniform"],
             "rq4_share_heldout_below_best_single": held.loc["weighted_pairs_heldout", "share_below_best_single"],
+            # fair baseline: the single source picked on the dev half, scored on the test half
+            **({"rq4_best_single_heldout_d": held.loc["best_single_heldout", "d_mean"],
+                "rq4_best_single_heldout_picks": held.loc["best_single_heldout", "picks"],
+                "rq4_share_heldout_below_best_single_heldout":
+                    held.loc["weighted_pairs_heldout", "share_below_best_single_heldout"]}
+               if "best_single_heldout" in held.index else {}),
             "rq4_weighting_beats_uniform_holds": main and lomo_ok,
             "rq4_weighted_within_floor": rq4.loc["weighted_pairs", "transfer"] <= floor}
 
@@ -142,6 +148,11 @@ def write_markdown(summary, path):
         lines.append(f"- RQ4 weighting beats uniform (held-out weights): **{f(r['rq4_weighting_beats_uniform_holds'])}** "
                      f"(half-data d {f(r['rq4_weighted_pairs_d_heldout_half'])} vs {f(r['rq4_uniform_d_half'])}; "
                      f"below the best single proxy in {f(r['rq4_share_heldout_below_best_single'])} of splits)")
+        if pd.notna(r.get("rq4_best_single_heldout_d")):
+            lines.append(f"- RQ4 fair baseline (single proxy picked on the other half): d "
+                         f"{f(r['rq4_best_single_heldout_d'])} vs weighted {f(r['rq4_weighted_pairs_d_heldout_half'])}; "
+                         f"weighting below it in {f(r['rq4_share_heldout_below_best_single_heldout'])} of splits; "
+                         f"picks {r['rq4_best_single_heldout_picks']}")
         lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 
