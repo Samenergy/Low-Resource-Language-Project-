@@ -1,0 +1,208 @@
+% Part 2 results section. Drafted 2026-12-30 from experiment/analysis/h200_proxies15/ (main),
+% experiment/analysis/h200_proxies4*/ and experiment/analysis/<target>/ (A100 run).
+% Tables: \input{tab_ranking}, \input{tab_methods}, \input{tab_rq}, written by make_tables.py.
+% Figures: copy analysis/h200_proxies15/kin/fig1_rq1_rq2.pdf and fig2_rq3.pdf into the report's
+% figure folder, or change the paths below. Needs \usepackage{booktabs,graphicx}.
+
+\section{Part 2: Four targets, fifteen proxies, six models}
+\label{sec:part2}
+
+\subsection{Setup}
+
+Part~2 repeats the pilot design at a larger scale. It has six instruction-tuned models:
+Qwen2.5-3B-Instruct, Gemma~2 2B, Llama~3.2 3B, Apertus 8B, SmolLM3 3B and Olmo Hybrid 7B (DPO). It
+has four low-resource targets: Kinyarwanda, Lingala, Yoruba and Zulu. And it has fifteen proxy
+languages: English, Estonian, North Azerbaijani, Swahili, Xhosa, Igbo, Hausa, Amharic, Bambara,
+Malagasy, French, Russian, Hindi, Turkish and Finnish.
+
+Every language has the same 1207 items: 900 from Belebele, 204 from SIB-200 and 103 from Global
+PIQA. The items are aligned across languages by item key, which gives 137{,}598 scored items in
+total. Kirundi, Shona and Luganda were planned as proxies but are missing, because Global PIQA has no
+data for them.
+
+The methods, quality score, gap mismatch $d$, noise floor and accuracy weights are as in the pilot.
+The three methods are answer-letter probability (M1), P(True) with the 1/0 wording (M2) and
+verbalized confidence (M3). Quality is the error AUROC per model, task and language cell, averaged
+over cells. Every cell was scored on the same GPU type (NVIDIA H200, bfloat16).
+
+Uncertainty comes from resampling models and items together (1000 resamples). A claim counts as
+holding only if it holds in the main analysis and with each model left out. The analysis choices
+were fixed before the Part~2 runs. We changed one thing after seeing the results: we added a second
+baseline for RQ4, described in Section~\ref{sec:part2-rq4}.
+
+\subsection{Which proxies reproduce the targets?}
+
+\begin{table}[t]
+\centering
+\small
+\input{tab_ranking}
+\caption{Gap mismatch $d$ between each proxy and each target (lower is better), with all six models.
+Bold: within the target's noise floor, that is, as close as the target is to itself on resampled
+items. Acc.: proxy accuracy, averaged over models and tasks. Rows are sorted by mean $d$.}
+\label{tab:ranking}
+\end{table}
+
+Table~\ref{tab:ranking} gives the main result. For every target, four or five proxies are within
+the noise floor: their method gaps cannot be told apart from the target's own at this sample size.
+They are Igbo, Xhosa, Bambara and Hausa for Kinyarwanda, Lingala and Yoruba (plus Amharic for
+Kinyarwanda), and Amharic, Malagasy, Igbo and North Azerbaijani for Zulu. The six high-resource
+proxies are the farthest from every target, always in the same order: Hindi, Finnish, Turkish,
+Russian, French and English ($d = 0.048$ to $0.102$). Even the closest of them is at least five
+times farther than the best proxy.
+
+The proxy ranking follows accuracy. The close proxies are the ones the models find about as hard as
+the targets: their accuracy is 0.31 to 0.40, against 0.35 to 0.37 for the targets. Table~\ref{tab:methods}
+shows why. The AUROC of the answer-letter probability (M1) rises steeply with accuracy, from about
+0.61 in the targets to 0.79 in English (Spearman $\rho = 0.95$ with accuracy, over the 19 languages).
+P(True) rises less, from about 0.60 to 0.66. Verbalized confidence hardly changes (0.53 to 0.57).
+
+So in an easy language, M1 looks much better than the other methods: English has a gap of 0.22
+between M1 and M3. In the targets, all three methods are weak and close together, with gaps of
+0.07 to 0.09. A proxy that is easier than the target overstates how much better M1 is. This is the
+mismatch that $d$ measures.
+
+\begin{table}[t]
+\centering
+\small
+\input{tab_methods}
+\caption{Error AUROC of each method (mean over models and tasks) and the gaps between methods
+($g_{12}$ = M1 $-$ M2, and so on) for selected proxies and the four targets. M1: answer-letter
+probability; M2: P(True), 1/0 wording; M3: verbalized confidence.}
+\label{tab:methods}
+\end{table}
+
+\subsection{Answers to the research questions}
+
+\begin{table}[t]
+\centering
+\small
+\input{tab_rq}
+\caption{Research questions per target, with all six models and fifteen proxies. ``Half'': $d$ on
+one half of the items, averaged over 200 random splits; the weights and the chosen single proxy come
+from the other half. Shares are over these splits.}
+\label{tab:rq}
+\end{table}
+
+\paragraph{RQ1: English is the worst proxy.}
+English has the largest $d$ for all four targets (Table~\ref{tab:rq}). However, French and Russian
+are close behind it. For Kinyarwanda, English has $d = 0.099$ [0.076, 0.123], French 0.095 and
+Russian 0.092. English is the single worst proxy in only 42--46\% of model-and-item resamples, but
+one of these three languages is the worst in 89--93\%. English is also the worst in only 5 of 7
+runs of the leave-one-model-out analysis (all models, and each model left out).
+
+So with fifteen proxies, the claim that holds is broader than the pilot's: high-resource languages
+as a group, English included, are the worst proxies. With the four pilot proxies, English alone is
+the worst in 95--99\% of resamples (A100 and H200 runs), as in the pilot.
+
+\paragraph{RQ2: the related language is the best proxy.}
+No. Swahili, a Bantu language, is the eighth or ninth proxy for Kinyarwanda and Lingala
+($d = 0.034$). Xhosa is Zulu's closest relative in our set, but it is behind Amharic and Malagasy
+(0.022 against 0.009 and 0.010), and neither of those is related to Zulu. Igbo is the closest proxy
+for Yoruba in the main analysis, but not with every model left out, and its lead over Bambara
+(0.005 against 0.007) is far below the noise floor.
+
+In this data, being related matters only when it comes with similar accuracy. Xhosa is not a close
+relative of Kinyarwanda or Lingala, yet it is within the floor for both, because it has the same
+accuracy (0.37).
+
+\paragraph{RQ3: the accuracy gap predicts the mismatch.}
+Yes. We correlate the accuracy gap with $d$ over language--model
+pairs. Spearman $\rho$ is 0.70 for Kinyarwanda, 0.73 for Lingala, 0.74 for Yoruba and 0.61 for Zulu,
+each with a permutation $p < 0.001$. The correlation is positive for all six models for every target;
+the weakest case is Qwen2.5-3B on Zulu, with $\rho = 0.26$. With the four pilot proxies on the A100,
+$\rho$ was 0.69--0.76.
+
+At the level of languages, with accuracy averaged over models, the accuracy gap to the target ranks
+the fifteen proxies almost exactly as $d$ does: Spearman 0.96, 0.96, 0.91 and 0.79.
+
+\paragraph{RQ4: weighting by accuracy.}
+\label{sec:part2-rq4}
+The weights are set on one half of the items and $d$ is measured on the other half. Weighting
+proxies by accuracy beats the uniform average for every target. The half-data $d$ is 0.010--0.015
+for the weighted average, against 0.027--0.046 for the uniform one. Weighting is lower in every split
+for Kinyarwanda, Lingala and Yoruba and in 84\% of splits for Zulu, and it beats the uniform average
+in every leave-one-model-out run.
+
+We also compare weighting with the best single proxy, and the result depends on how that proxy is
+chosen. The pilot's comparison used the proxy with the smallest $d$ on the test half itself. This is
+an oracle, and it becomes harder to beat as the number of proxies grows. Against it, weighting wins
+in only 16--37\% of splits.
+
+We therefore added, after seeing the Part~2 results, a baseline that uses the same information as
+the weights: the single proxy with the smallest $d$ on the development half, scored on the test
+half. Against this proxy, weighting is better or level. Its $d$ is 0.010 against 0.021 for
+Kinyarwanda (weighting lower in 88\% of splits), 0.013 against 0.018 for Lingala (66\%), 0.015
+against 0.016 for Yoruba (46\%, a tie) and 0.014 against 0.025 for Zulu (85\%).
+
+The chosen proxy also changes from split to split. For Kinyarwanda it is Hausa or Xhosa in 28\% of
+splits each and Igbo in 18\%. A single proxy is therefore a less reliable choice than the weighted
+average. With the four pilot proxies, weighting beats the chosen proxy in 84--100\% of splits.
+
+\subsection{Robustness}
+
+\paragraph{Leave one model out.}
+The closest single proxy depends on the models: for Zulu it is Amharic or Malagasy, and for Yoruba
+it is Igbo, Bambara or Xhosa. In every leave-one-model-out run, however, it is one of Xhosa, Igbo,
+Bambara, Amharic or Malagasy, and English is never close. We report the group of proxies within the
+noise floor, not a single winner.
+
+\paragraph{Subsets.}
+The pattern holds when we drop near-chance cells, and when we drop low-mass cells, most of which
+come from SmolLM3's 1/0 P(True) prompt. It also holds with multiple choice or topic classification
+alone: the closest proxy is then Hausa, Bambara, Igbo, Xhosa or Malagasy. The method gaps are largest
+with multiple choice alone, where English has $d = 0.14$ to 0.16.
+
+Global PIQA alone is a weak test, because the targets are near chance on it. There, five to eight
+proxies are within the noise floor, and the closest is Hausa, Swahili, North Azerbaijani or Malagasy.
+
+\paragraph{Hardware.}
+On single items, the GPU type matters: the same models gave a different answer on 1.5--3.5\% of
+items on an H200 and on an A100. This is about as much as between the pilot's Apple GPU and the A100.
+We therefore scored every Part~2 cell on one GPU type.
+
+On the full data, the GPU type does not change any conclusion. We reran the four-proxy, five-model
+setup on the H200, and $d$ changed by at most 0.009, which is below the noise floor. Every verdict
+and the closest proxy (Swahili) stayed the same.
+
+\subsection{Discussion}
+
+The results point to a simple rule for choosing model organisms for confidence estimation: use
+languages that the models find about as hard as the target. Language family or region is not
+enough on its own. This rule needs some labelled data in the target to estimate its accuracy, but
+far less than a full evaluation would. The development half in our RQ4 analysis is enough to weight
+the proxies.
+
+The mechanism is visible in Table~\ref{tab:methods}. Methods that read the model's output
+probabilities gain much more from higher accuracy than verbalized confidence does. An easy proxy
+therefore exaggerates the advantage of probability-based methods. In the targets, all three methods
+separate right from wrong answers only weakly (AUROC 0.54--0.63).
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item Kirundi, Shona and Luganda are missing, because Global PIQA has no data for them. Kirundi is
+      the closest relative of Kinyarwanda, so RQ2 is tested with few closely related pairs.
+\item All instructions are in English, for every language.
+\item The single closest proxy is not stable across models; only the group of close proxies is.
+\item Many target cells are near chance on Global PIQA, so results on that task alone are weak.
+\item The development set for the weights is half of the items. A small fixed development set (for
+      example 100 items per task), which is closer to a real low-resource setting, is not tested.
+\item The models are small (2--8B parameters); larger models may show different gaps.
+\item The RQ4 baseline with a chosen single proxy was added after the results were seen. The
+      original oracle baseline is reported as well.
+\end{itemize}
+
+% Optional figures (uncomment after copying the files):
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{fig1_rq1_rq2.pdf}
+% \caption{Gap mismatch of each proxy for Kinyarwanda, with model-and-item bootstrap intervals and
+% the noise floor.}
+% \label{fig:part2-ranking}
+% \end{figure}
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{fig2_rq3.pdf}
+% \caption{Accuracy gap and gap mismatch for each language--model pair (Kinyarwanda).}
+% \label{fig:part2-rq3}
+% \end{figure}

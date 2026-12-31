@@ -36,7 +36,7 @@ Russian are close behind (for Kinyarwanda: English 0.099 [0.076, 0.123], French 
 English is the single worst in 42 to 46% of model-and-item resamples and one of these three in about
 90%; it stays worst in 5 of 7 leave-one-model-out runs. With 15 proxies the claim that holds is
 "English and the other high-resource languages are the worst proxies", not "English alone".
-With the 4 pilot proxies, English is worst in 96 to 98% of resamples, as in the A100 run.
+With the 4 pilot proxies, English is worst in 95 to 99% of resamples (A100 and H200 runs).
 
 **RQ2 (the related language is the best proxy).** No. Yoruba's relative Igbo is the closest proxy in
 the main analysis but not with every model left out, and its lead over Bambara (0.005 vs 0.007) is
@@ -44,7 +44,7 @@ far below the noise floor. Zulu's closest relative Xhosa (d 0.022) is behind Amh
 Malagasy (0.010), which are not related to Zulu. Swahili, the Bantu proxy used for Kinyarwanda and
 Lingala, is ninth and eighth (d 0.034).
 
-**RQ3 (accuracy gap predicts mismatch).** Yes, and more clearly than in the pilot. Over
+**RQ3 (accuracy gap predicts mismatch).** Yes. Over
 language-model pairs, Spearman rho = 0.70 (Kinyarwanda), 0.73 (Lingala), 0.74 (Yoruba), 0.61 (Zulu),
 permutation p < 0.001 for each, positive for 6 of 6 models for every target (weakest: Qwen2.5-3B on
 Zulu, 0.26). At the level of languages (accuracy averaged over models), the accuracy gap to the

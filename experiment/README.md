@@ -24,6 +24,8 @@ targets (Kinyarwanda, Lingala, Yoruba, Zulu) and five models.
   itself (an oracle) and the proxy picked on the other half (`best_single_heldout`, the fair one).
 - `ANALYSIS_PLAN.md`: analysis choices fixed before Part 2, with dated changes.
 - `PART2_RESULTS_DRAFT.md`: draft Part 2 results text for the report and slides.
+- `report/`: the Part 2 results section in LaTeX (`part2_results.tex`) and `make_tables.py`, which writes
+  its tables (`tab_*.tex`) from `analysis/h200_proxies15/`.
 - `preflight.py`: checks each model's tokenizer, prompts and (with `--load`) answer-token mass before a run.
 - `status.py`: progress of a run from the saved cells: missing, incomplete, low answer-token mass.
 - `analyze_all.py`: `analyze.py` and `robustness.py` for every target, then RQ1-RQ4 per target in
